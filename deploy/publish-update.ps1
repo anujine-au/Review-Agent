@@ -2,10 +2,13 @@
 #   deploy\publish-update.cmd                                  1-2-р алхам
 #   deploy\publish-update.cmd -EcoPath C:\...\continuous_audit_agent_eco   + 3-р алхам
 #   deploy\publish-update.cmd -ServerUser anujin -SkipServer               серверийг алгасах
+#   deploy\publish-update.cmd -Remotes github,gitlab                        өөр remote руу push (анхдагч: github)
 param(
   [string]$ServerUser = $env:USERNAME,
   [string]$Server = '192.168.1.89',
   [string]$EcoPath = '',
+  [string[]]$Remotes = @('github'),
+  [switch]$SkipPush,
   [switch]$SkipServer
 )
 $ErrorActionPreference = 'Stop'
@@ -28,7 +31,7 @@ else {
     -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`nClaude-Session: https://claude.ai/code/session_01Q6nbhzsDBZWhJTP2UbRAmm"
   Check 'git commit'
 }
-foreach ($r in (git remote)) { Write-Host "push → $r"; git push $r main; Check "git push $r" }
+if (-not $SkipPush) { foreach ($r in $Remotes) { Write-Host "push → $r"; git push $r main; Check "git push $r" } }
 
 if ($SkipServer) { Write-Host "`nСерверийг алгаслаа." }
 else {
