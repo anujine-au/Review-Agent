@@ -1,11 +1,12 @@
 ﻿# Review Agent — UI шинэчлэлийг commit, push хийж, серверт гаргаж, (сонголтоор) Eco-гийн хуулбарыг шинэчилнэ.
 #   deploy\publish-update.cmd                                  1-2-р алхам
 #   deploy\publish-update.cmd -EcoPath C:\...\continuous_audit_agent_eco   + 3-р алхам
-#   deploy\publish-update.cmd -ServerUser anujin -SkipServer               серверийг алгасах
+#   deploy\publish-update.cmd -SkipServer                                          серверийг алгасах
 #   deploy\publish-update.cmd -Remotes github,gitlab                        өөр remote руу push (анхдагч: github)
 param(
-  [string]$ServerUser = $env:USERNAME,
+  [string]$ServerUser = 'user01',
   [string]$Server = '192.168.1.89',
+  [string]$ServerRepo = '/home/user01/git/review-agent.git',
   [string]$EcoPath = '',
   [string[]]$Remotes = @('github'),
   [switch]$SkipPush,
@@ -35,7 +36,8 @@ if (-not $SkipPush) { foreach ($r in $Remotes) { Write-Host "push → $r"; git p
 
 if ($SkipServer) { Write-Host "`nСерверийг алгаслаа." }
 else {
-  Step "2/3 Сервер ($ServerUser@$Server): update.sh"
+  Step "2/3 Сервер ($ServerUser@$Server): push → $ServerRepo, дараа нь update.sh"
+  git push "$ServerUser@${Server}:$ServerRepo" main; Check 'серверийн repo руу push'
   ssh "$ServerUser@$Server" 'cd ~/review-agent && ./update.sh'
   if ($LASTEXITCODE -eq 2) { Write-Host 'Сервер дээр review ажиллаж байна — дууссаны дараа дахин ажиллуулна уу.' -ForegroundColor Yellow; exit 2 }
   Check 'update.sh (сервер дээр: journalctl --user -u review-agent -n 50)'
