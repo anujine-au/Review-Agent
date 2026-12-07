@@ -17,7 +17,7 @@ const path = require('path');
 const C = require('./common');
 const { scrub, findLeaks, STATUS_OPTIONS } = require('./docs_prep');
 
-const SEV_L = { R1: 'R1 Ноцтой', R2: 'R2 Томоохон', R3: 'R3 Бага', R4: 'R4 Санал' };
+const SEV_L = { R1: 'R1 Ноцтой', R2: 'R2 Томоохон', R3: 'R3 Бага', R4: 'R4 Нэмэлт' };
 const CHUNK = 12000;   // нэг update-д илгээх markdown-ын дээд хэмжээ (тэмдэгт)
 
 const clean = s => String(s ?? '').replace(/\t+/g, ' ').replace(/[  ]+/g, ' ').trim();

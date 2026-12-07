@@ -86,7 +86,7 @@ function prepare(jobId) {
   const ver = Number(findings.schema_version) || 0;
   const sevN = s => { s = String(s || '').toUpperCase(); const r = s.match(/^R([1-4])/); if (r) return 'R' + r[1];
     return ver >= 2 ? (s.startsWith('MAJ') || s.startsWith('CRIT') ? 'R1' : s.startsWith('MOD') ? 'R2' : 'R3') : (s.startsWith('CRIT') ? 'R1' : s.startsWith('MAJ') ? 'R2' : 'R3'); };
-  const SEV_L = { R1: 'R1 Ноцтой', R2: 'R2 Томоохон', R3: 'R3 Бага', R4: 'R4 Санал' };
+  const SEV_L = { R1: 'R1 Ноцтой', R2: 'R2 Томоохон', R3: 'R3 Бага', R4: 'R4 Нэмэлт' };
   const VERDICT = { READY: 'Батлахад бэлэн', READY_WITH_FIXES: 'Засвартайгаар батлах боломжтой', NOT_READY: 'Батлахад бэлэн биш — засварлуулах', ESCALATE: 'Захиралд нэн даруй мэдэгдэх', RUN_REJECTED: 'Хяналт эхлэх боломжгүй' };
   const vRaw = String(review.verdict || '').toUpperCase(), d0 = String(review.decision || '');
   const verdict = VERDICT[vRaw] || (d0.startsWith('Батлахад бэлэн') ? VERDICT.READY : /^(Бага засвартай|Засвартай)/.test(d0) ? VERDICT.READY_WITH_FIXES

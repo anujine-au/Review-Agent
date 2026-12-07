@@ -54,7 +54,7 @@ function loadReview(dir) {
 }
 
 /* ---------- SP-118-04: R1–R4, verdict ---------- */
-const SEV_LABEL = { R1: 'R1 · Ноцтой', R2: 'R2 · Томоохон', R3: 'R3 · Бага', R4: 'R4 · Санал' };
+const SEV_LABEL = { R1: 'R1 · Ноцтой', R2: 'R2 · Томоохон', R3: 'R3 · Бага', R4: 'R4 · Нэмэлт' };
 const SEV_RANK = { R1: 0, R2: 1, R3: 2, R4: 3 };
 const VERDICT_MN = { READY: 'Батлахад бэлэн', READY_WITH_FIXES: 'Засвартайгаар батлах боломжтой', NOT_READY: 'Батлахад бэлэн биш — засварлуулах', ESCALATE: 'Захиралд нэн даруй мэдэгдэх', RUN_REJECTED: 'Хяналт эхлэх боломжгүй' };
 const CONF_MN = { High: 'Өндөр', Medium: 'Дунд', Low: 'Бага — аудитороос тодруулах' };
@@ -190,7 +190,7 @@ function parseInline(s) {
 }
 
 // Хүснэгтийн нүдэнд бичигдсэн зэрэглэлийг өнгөөр (MD-д хуучин нэршил ч байж болно)
-const SEV = { R1: 'r1', R2: 'r2', R3: 'r3', R4: 'r4', 'R1 · НОЦТОЙ': 'r1', 'R2 · ТОМООХОН': 'r2', 'R3 · БАГА': 'r3', 'R4 · САНАЛ': 'r4', MAJOR: 'r1', MODERATE: 'r2', MINOR: 'r3', CRITICAL: 'r1' };
+const SEV = { R1: 'r1', R2: 'r2', R3: 'r3', R4: 'r4', 'R1 · НОЦТОЙ': 'r1', 'R2 · ТОМООХОН': 'r2', 'R3 · БАГА': 'r3', 'R4 · САНАЛ': 'r4', 'R4 · НЭМЭЛТ': 'r4', MAJOR: 'r1', MODERATE: 'r2', MINOR: 'r3', CRITICAL: 'r1' };
 const STATUS_OK = /^(Matched|Таарсан|Complete|Байгаа)$/i;
 const STATUS_BAD = /^(Difference|Зөрүүтэй|Incomplete|Хэтэрсэн|Тэмдэглэгдээгүй)$/i;
 

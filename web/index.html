@@ -1050,6 +1050,39 @@ mark.R3 { text-decoration: underline dotted var(--minor); text-underline-offset:
 .qwait { font-size: 13.5px; color: var(--text-2); background: var(--accent-2); border-radius: 8px; padding: 8px 12px; margin: 4px 0 12px; }
 .fbsev { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 12.5px; margin-top: 6px; }
 @media print { .row .para, .row .side { position: static; } .rsev, .cmt-loc { display: none; } }
+/* Тайлангийн хуудас — эмхэлсэн бүтэц (2026-12) */
+.jh-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 13px; color: var(--muted); }
+.jh-line .jh-dot { font-style: normal; margin: 0 8px; color: var(--border-strong); }
+.jh-line .jh-code { font-size: 13px; }
+.job-head h1.page { font-size: 24px; font-weight: 650; margin-bottom: 6px; }
+.dl-danger b { color: var(--crit); }
+.wfbar { padding: 12px 16px; margin: 0 0 12px; }
+.wfs-n { width: 22px; height: 22px; font-size: 11px; }
+.wfacts { margin-top: 10px; }
+.wfacts:empty { display: none; }
+.turncard { padding: 16px 20px; margin: 0 0 12px; display: grid; gap: 10px; border: 1px solid var(--accent); }
+.turncard.done { border-color: var(--ok); }
+.tc-main { display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.tc-h { font-size: 16px; font-weight: 700; color: var(--text); }
+.tc-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.tc-sub b.ok { color: var(--ok); } .tc-sub b.ac { color: var(--accent); }
+.tc-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.tc-bar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.tc-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.turncard.done .tc-bar i { background: var(--ok); }
+.sumcard, .sumcard.fail, .sumcard.esc, .sumcard.rev, .sumcard.pass { border-left: 1px solid var(--border); }
+.sevbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.sevbar .sb.R1 { background: var(--crit); } .sevbar .sb.R2 { background: var(--major); } .sevbar .sb.R3 { background: var(--minor); } .sevbar .sb.R4 { background: var(--sug); }
+.sumcard .sum-counts { margin-left: 0; }
+.sumcard .scnt { border: 0; background: none; padding: 2px 8px 2px 0; }
+.sumcard .scnt:hover { text-decoration: underline; }
+.sum-dp { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+.sum-dp > b { font-size: 14px; }
+.sum-dp ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; }
+.sum-more { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.sum-more:empty { display: none; }
+.sum-more > details { flex: 0 1 auto; }
+.sum-more > details[open] { flex-basis: 100%; }
 </style>
 </head>
 <body>
@@ -1340,8 +1373,8 @@ const STATUS_MN = { draft: 'Ноорог', pending: 'AI хянуулахыг х�
 const ACTIVE = ['queued', 'extracting', 'running'];
 const SEVS = ['R1', 'R2', 'R3', 'R4'];
 const SEV_ORDER = { R1: 0, R2: 1, R3: 2, R4: 3 };
-const SEV_SHORT = { R1: 'Ноцтой', R2: 'Томоохон', R3: 'Бага', R4: 'Санал' };
-const SEV_MN = { R1: 'R1 · Ноцтой', R2: 'R2 · Томоохон', R3: 'R3 · Бага', R4: 'R4 · Санал' };
+const SEV_SHORT = { R1: 'Ноцтой', R2: 'Томоохон', R3: 'Бага', R4: 'Нэмэлт' };
+const SEV_MN = { R1: 'R1 · Ноцтой', R2: 'R2 · Томоохон', R3: 'R3 · Бага', R4: 'R4 · Нэмэлт' };
 const SEV_HINT = { R1: 'Засагдахаас өмнө батлахгүй', R2: 'Захирлын шийдвэрээр засна', R3: 'Найруулга, формат, кодчлол', R4: 'Сайжруулах санал (заавал биш)' };
 const SEV_CNT = { R1: 'c', R2: 'mj', R3: 'mn', R4: 'sg' };
 const VERDICT_MN = { READY: 'Батлахад бэлэн', READY_WITH_FIXES: 'Засвартайгаар батлах боломжтой', NOT_READY: 'Батлахад бэлэн биш — засварлуулах', ESCALATE: 'Захиралд нэн даруй мэдэгдэх', RUN_REJECTED: 'Хяналт эхлэх боломжгүй' };
@@ -1920,7 +1953,7 @@ const PROC_ICON = { '': '○', run: '◔', done: '●', err: '✕' };
 const LIST_FILTERS = [['all', 'Бүгд', () => true], ['pending', 'Хяналт хүлээж буй', j => j.workflow?.state === 'CAE_REVIEW'], ['returned', 'Засварт буцаасан', j => j.workflow?.state === 'RETURNED'], ['wait', 'Хүлээгдэж буй', j => ['draft', 'pending', 'queued', 'cancelled'].includes(j.status)], ['active', 'Явагдаж буй', j => ['extracting', 'running'].includes(j.status)], ['done', 'Шалгалт дууссан', j => j.status === 'done'], ['bad', 'Алдаатай', j => j.status === 'failed']];
 // Шийдвэр: fix (улаан) / minor (шар) / ready (ногоон) / final (ногоон ✔) / null
 const DEC_UI = { fix: ['✕', 'Засвар шаардлагатай'], minor: ['!', 'Бага засвартай'], ready: ['✓', 'Батлахад бэлэн'], final: ['✔', 'Батлагдсан'], esc: ['⚠', 'Эскалаци шаардлагатай'], na: ['–', 'Шалгах боломжгүй'] };
-const SEV_LONG = { R1: 'Ноцтой', R2: 'Томоохон', R3: 'Бага', R4: 'Санал' };
+const SEV_LONG = { R1: 'Ноцтой', R2: 'Томоохон', R3: 'Бага', R4: 'Нэмэлт' };
 let listJobs = [], listFilter = 'all', listQuery = '', listBranch = '', listDec = '', listFrom = '', listTo = '', listSort = { key: 'date', dir: -1 }, openGroups = new Set();
 
 // Гарчиг цэвэрлэх (server/common.js normTitle-тэй ижил) — хуучин өгөгдлийг өөрчлөхгүйгээр харуулахад
@@ -2587,6 +2620,42 @@ function finalVerdict(j) {
   if (last) return { verdict: last.verdict, cycle: last.cycle_no || (last.round || 1) + 1 };
   return { verdict: j.verdict || verdictOf(current.findings?.review || {}), cycle: 1 };
 }
+
+// Хуудасны толгой: бүх үсэг томоор бичсэн гарчгийг өгүүлбэрийн хэлбэрт (тоотой үг, кодыг хэвээр)
+function calmTitle(t) {
+  const s = String(t || ''), L = /[A-Za-zА-ЯЁӨҮа-яёөү]/g, letters = (s.match(L) || []).join('');
+  if (letters.length < 8 || letters !== letters.toUpperCase()) return s;
+  const low = s.split(/(\s+)/).map(w => /\d/.test(w) ? w : w.toLowerCase()).join('');
+  return low.replace(/[A-Za-zА-ЯЁӨҮа-яёөү]/, ch => ch.toUpperCase());
+}
+// «⋯» цэс: хувилбарын түүх, ажлын урсгалыг цуцлах, устгах — ховор, буцаагдахгүй үйлдлүүд нэг дор
+function moreMenu(j) {
+  const w = j.workflow, c = j.can || {}, items = [];
+  if (w && !j.precheck) items.push(`<button class="dl" data-wf="timeline"><b>Хувилбарын түүх ${current.wfOpen ? '(хаах)' : ''}</b><span>Илгээлт, шийдвэр, буцаалт бүрийн огноо</span></button>`);
+  if (w && !j.precheck && !['APPROVED_FINAL', 'CANCELLED'].includes(w.state) && c.cancelWorkflow) items.push(`<button class="dl" data-wf="cancel"><b>Ажлын урсгалыг цуцлах</b><span>Тайлан хадгалагдана, хяналт зогсоно</span></button>`);
+  if (canDel(j)) items.push(`${items.length ? '<hr>' : ''}<button class="dl dl-danger" id="delBtn"><b>🗑 Устгах</b><span>Энэ тайлангийн бүх хувилбарыг бүрмөсөн устгана</span></button>`);
+  if (!items.length) return '';
+  return `<details class="dlmenu"><summary class="btn sm" aria-label="Бусад үйлдэл" title="Бусад үйлдэл">⋯</summary><div class="dlmenu-list">${items.join('')}</div></details>`;
+}
+// «Таны ээлж»: шийдвэрлэх эрхтэй хүнд энэ хуудсанд юу хийхийг хамгийн дээр нь
+function turnCard(j, issues) {
+  if (!canDo('issue.decide') || j.parent_id || j.precheck || j.finalized || j.can?.decide === false || !issues.length) return '';
+  const d = j.decisions || {};
+  const n = k => issues.filter(x => decOf(d[x.id]) === k).length;
+  const acc = n('APPROVED'), edt = n('EDITED'), rej = n('REJECTED'), done = acc + edt + rej, total = issues.length;
+  const rank = { R1: 0, R2: 1, R3: 2, R4: 3 };
+  const und = issues.filter(x => !decOf(d[x.id])).sort((a, b) => (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9));
+  const minor = und.filter(x => x.severity === 'R3' || x.severity === 'R4').length;
+  const pct = Math.round(done / total * 100);
+  const tally = done ? `<span class="tc-tally"><b class="ok">${acc} зөвшөөрсөн</b> · <b class="ac">${edt} зассан</b> · <b>${rej} татгалзсан</b></span>` : '';
+  if (!und.length) return `<div class="card turncard done"><div class="tc-main"><div class="tc-h">✓ Бүх ${total} саналыг шийдвэрлэсэн</div>
+    <div class="tc-sub">${tally}${j.can?.release ? ' · Одоо «Батлаад аудиторт буцаах» дарна.' : ''}</div></div>
+    <div class="tc-bar"><i style="width:100%"></i></div></div>`;
+  return `<div class="card turncard"><div class="tc-main"><div><div class="tc-h">Таны ээлж: ${und.length} саналыг шийдвэрлэнэ</div>
+    <div class="tc-sub">${done} / ${total} шийдсэн${tally ? ' · ' + tally : ''} · Зөвхөн зөвшөөрсөн санал аудиторт очиж, дахин шалгалтад орно.</div></div>
+    <div class="tc-acts">${minor ? `<button class="btn" id="bulkMinor" title="Шийдээгүй R3, R4 саналуудыг нэг дор зөвшөөрнө">R3, R4 бүгдийг зөвшөөрөх (${minor})</button>` : ''}<button class="btn primary" data-goissue="${esc(und[0].id)}">${done ? 'Үргэлжлүүлэх' : 'Шийдвэрлэж эхлэх'} ↓</button></div></div>
+    <div class="tc-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
+}
 function renderJob() {
   const { id, job: j } = current;
   current.refs = [];
@@ -2631,17 +2700,19 @@ function renderJob() {
         <button class="dl${canDo('docs.prep') ? '' : ' hidden'}" id="docsPrep"><b>☁ Claude Docs руу бэлтгэх</b><span>Далдалж шалгаад, илгээх командыг өгнө</span></button>
       </div></details>
       ${j.docs?.url ? `<a class="btn sm" href="${esc(j.docs.url)}" target="_blank" rel="noopener noreferrer" title="Сүүлд синк: ${esc(fmtDate(j.docs.last_sync || j.docs.published_at))}">☁ Docs нээх</a>` : ''}` : ''}
-      ${active ? ((canDo('job.cancelAny') || (j.created_by === me.user && canDo('job.create'))) ? `<button class="btn sm danger" id="cancelBtn">Зогсоох</button>` : '') : (canDel(j) ? `<button class="btn sm danger" id="delBtn" title="Энэ тайлангийн бүх хувилбарыг бүрмөсөн устгана">🗑 Устгах</button>` : '')}
+      ${active ? ((canDo('job.cancelAny') || (j.created_by === me.user && canDo('job.create'))) ? `<button class="btn sm danger" id="cancelBtn">Зогсоох</button>` : '') : moreMenu(j)}
     </div>
     </div>
-    <div class="jh-tags">${code ? `<span class="jh-code">${esc(code)}</span>` : ''}<span class="pill accent">${j.precheck ? `🔍 Өөрөө шалгах · ${esc(j.precheck.n || 1)}-р шалгалт` : `${j.parent_id ? 'Засварласан хувилбар' : 'Анхны илгээлт'} · v${esc(ver)}`}</span><span class="pill st-${j.status}">${j.status === 'done' ? 'AI шалгалт дууссан' : esc(STATUS_MN[j.status] || j.status)}</span></div>
-    <h1 class="page">${esc(title)}</h1>
-    <div class="card jh-meta">
-      ${metaCell('Салбар', esc(branch || ''))}
-      ${metaCell('Илгээсэн огноо', esc(fmtDate(j.created).replace(' ', ' · ')))}
-      ${metaCell('Илгээсэн', esc(by))}
-      ${j.parent_id ? metaCell('Өмнөх хувилбар', j.parent ? (j.parent.missing ? 'Анхны review устгагдсан' : `<a href="#job/${esc(j.parent.id)}">v1 (анхны) харах</a>`) : '') : metaCell('Аудитын код', esc(code || ''))}
-    </div>
+    <h1 class="page">${esc(calmTitle(title))}</h1>
+    <div class="jh-line">${[
+      code && !String(title).includes(code) ? `<span class="jh-code">${esc(code)}</span>` : '',
+      j.precheck ? `🔍 Өөрөө шалгах · ${esc(j.precheck.n || 1)}-р шалгалт` : `v${esc(ver)} · ${j.parent_id ? 'засварласан хувилбар' : 'анхны илгээлт'}`,
+      branch ? `Салбар ${esc(branch)}` : '',
+      by ? esc(by) : '',
+      esc(fmtDate(j.created)),
+      j.parent_id && j.parent ? (j.parent.missing ? 'Анхны review устгагдсан' : `<a href="#job/${esc(j.parent.id)}">v1 (анхны) харах</a>`) : '',
+      j.status !== 'done' ? `<span class="pill st-${j.status}">${esc(STATUS_MN[j.status] || j.status)}</span>` : ''
+    ].filter(Boolean).join('<i class="jh-dot">·</i>')}</div>
   </div>`;
 
   html += j.precheck ? precheckBar(j) : workflowBar(j, current.finalHtml) + prechecksStrip(j);
@@ -2754,17 +2825,21 @@ function renderResult(j) {
   const dpts = (Array.isArray(f.decision_points) ? f.decision_points : []).filter(Boolean).slice(0, 5);
   const escs = (Array.isArray(f.escalations) ? f.escalations : []);
   const counts = SEVS.map(s => `<button class="scnt ${SEV_CNT[s]}" data-filter="${s}" title="${SEV_HINT[s]} — дарж шүүх"><b>${cnt(s)}</b> ${SEV_LONG[s]}</button>`).join('');
-  let html = `
+  const turn = turnCard(j, issues);
+  const total = SEVS.reduce((t, s) => t + cnt(s), 0);
+  const sevbar = total ? `<div class="sevbar" role="img" aria-label="${SEVS.map(s => `${SEV_LONG[s]} ${cnt(s)}`).join(', ')}">${SEVS.filter(s => cnt(s)).map(s => `<i class="sb ${s}" style="flex:${cnt(s)}"></i>`).join('')}</div>` : '';
+  let html = turn + `
   <div class="card sumcard ${dc}">
-    ${j.precheck && j.can?.precheck ? '' : `<div class="sum-top"><span class="vpill ${dc}"><span aria-hidden="true">${icon}</span> ${esc(vd ? VERDICT_MN[vd] : decMn(r.decision || j.decision))}</span><div class="sum-counts">${counts}</div></div>`}
+    ${j.precheck && j.can?.precheck ? '' : `<div class="sum-top"><span class="vpill ${dc}"><span aria-hidden="true">${icon}</span> ${esc(vd ? VERDICT_MN[vd] : decMn(r.decision || j.decision))}</span></div>`}
     <div class="sum-head">${esc(plain(headlineOf(f)))}</div>
-    ${escs.length ? `<details class="sum-sec warn"><summary>⚠ Яаралтай мэдэгдэх шаардлага — ${escs.length}</summary><ul>${escs.map(e => `<li><b>${esc(ESC_MN[e.type] || e.type)}</b>${e.requirement ? ' — ' + esc(plain(e.requirement)) : ''}${e.deadline ? ` · хугацаа: <b>${esc(e.deadline)}</b>` : ''}${e.status_in_report ? ` · тайланд: ${esc(e.status_in_report)}` : ''}</li>`).join('')}</ul></details>` : ''}
-    ${dpts.length ? `<details class="sum-sec"><summary>Захирлын шийдэх асуудал — ${dpts.length}</summary><ul>${dpts.map(x => `<li>${esc(plain(x))}</li>`).join('')}</ul></details>` : ''}
-    ${f.executive_summary && f.executive_summary !== headlineOf(f) || q || rating ? `<details class="sum-sec"><summary>Дүгнэлтийг бүтнээр унших</summary>
+    ${j.precheck && j.can?.precheck ? '' : `${sevbar}<div class="sum-counts">${counts}</div>`}
+    ${escs.length ? `<details open class="sum-sec warn"><summary>⚠ Яаралтай мэдэгдэх шаардлага — ${escs.length}</summary><ul>${escs.map(e => `<li><b>${esc(ESC_MN[e.type] || e.type)}</b>${e.requirement ? ' — ' + esc(plain(e.requirement)) : ''}${e.deadline ? ` · хугацаа: <b>${esc(e.deadline)}</b>` : ''}${e.status_in_report ? ` · тайланд: ${esc(e.status_in_report)}` : ''}</li>`).join('')}</ul></details>` : ''}
+    ${dpts.length ? `<div class="sum-dp"><b>Захирлын шийдэх ${dpts.length} асуудал</b><ol>${dpts.map(x => `<li>${esc(plain(x))}</li>`).join('')}</ol></div>` : ''}
+    <div class="sum-more">${f.executive_summary && f.executive_summary !== headlineOf(f) || q || rating ? `<details class="sum-sec"><summary>Дүгнэлт бүтнээр</summary>
       ${f.executive_summary ? `<p>${esc(plain(f.executive_summary))}</p>` : ''}${rating}
       ${q ? `<p class="v-q">Гол дүгнэлтүүдийг нотлох баримт, ДАГ-ын стандартаар хамгаалж чадах уу? <b>${q}</b></p>` : ''}</details>` : ''}
-    ${lessonsHtml(f)}
-    <div class="sum-foot">${decisionSummary(issues)}${qvHtml(f.quote_verification)}<span class="v-ai">AI-ийн санал — эцсийн шийдвэрийг ДАГ-ын захирал гаргана.</span></div>
+    ${lessonsHtml(f)}</div>
+    <div class="sum-foot">${turn ? '' : decisionSummary(issues)}${qvHtml(f.quote_verification)}<span class="v-ai">AI-ийн санал — эцсийн шийдвэрийг ДАГ-ын захирал гаргана.</span></div>
   </div>`;
   html += gate0Html(f);
   html += scorecardHtml(f, issues);
@@ -3291,14 +3366,12 @@ function workflowBar(j, finalHtml) {
         ? `<div class="dl" style="opacity:.6"><b>v${v.version}_${esc(f.name)}</b><span>хадгалагдаж байна…</span></div>`
         : `<button class="dl" data-ofile="${esc(f.name)}" data-ocat="${esc(f.cat)}" data-ojob="${esc(v.job)}"><b>v${v.version}_${esc(f.name)}</b><span>${esc(ORIG_CAT[f.cat] || f.cat)}</span></button>`).join('') || '<div class="sub" style="padding:4px 12px">Эх файл хадгалагдаагүй</div>'}`).join('<hr>')}
       <hr><button class="dl" data-ozip><b>Бүх хувилбар (.zip)</b><span>v1/, v2/ … хавтсаар</span></button></div></details>`);
-  btn.push(`<button class="btn" data-wf="timeline">🕓 Хувилбарын түүх ${current.wfOpen ? '▴' : '▾'}</button>`);
-  if (!['APPROVED_FINAL', 'CANCELLED'].includes(w.state) && c.cancelWorkflow) btn.push(`<button class="btn ghost" data-wf="cancel">Цуцлах</button>`);
   const next ={ CAE_REVIEW: c.release ? 'Саналуудыг шийдвэрлээд аудиторт илгээнэ эсвэл эцэслэн батална.' : 'Захирлын шийдвэр хүлээгдэж байна.', RETURNED: 'Аудиторын засвар хүлээгдэж байна.',
     SUBMITTED: 'AI шалгаж байна.', RESUBMITTED: 'AI засварыг шалгаж байна.' }[w.state] || '';
   const next2 = ['SUBMITTED', 'RESUBMITTED'].includes(w.state) && j.status === 'pending' ? 'Хянуулах хүсэлт ирсэн — AI хяналт эхлээгүй.' : ['SUBMITTED', 'RESUBMITTED'].includes(w.state) && ['failed', 'cancelled'].includes(j.status) ? 'AI хяналт тасарсан.' : next;
   // Алхам: AI шалгалт → Захирлын хяналт → Аудиторт буцаах (эцэслэн батлагдсан бол бүгд дууссан)
   const at = { DRAFT: 0, SUBMITTED: 0, RESUBMITTED: 0, CAE_REVIEW: 1, RETURNED: 2, APPROVED_FINAL: 3, CANCELLED: 3 }[w.state] ?? 0;
-  const steps = ['AI шалгалт', 'Захирлын хяналт', w.state === 'APPROVED_FINAL' ? 'Эцэслэн батлагдсан' : 'Аудиторт буцаах'].map((s, i) => `${i ? '<i class="wfs-line"></i>' : ''}<div class="wfs ${i < at ? 'done' : i === at ? 'cur' : ''}"><span class="wfs-n">${i < at ? '✓' : i + 1}</span><div><b>${s}</b>${i === at ? '<small>Одоо энд байна</small>' : ''}</div></div>`).join('');
+  const steps = ['AI шалгалт', 'Захирлын хяналт', w.state === 'APPROVED_FINAL' ? 'Эцэслэн батлагдсан' : 'Аудиторт буцаах'].map((s, i) => `${i ? '<i class="wfs-line"></i>' : ''}<div class="wfs ${i < at ? 'done' : i === at ? 'cur' : ''}"><span class="wfs-n">${i < at ? '✓' : i + 1}</span><div><b>${s}</b></div></div>`).join('');
   const info = [esc(next2), (j.team || []).length ? `Баг: ${(j.team || []).map(esc).join(', ')}` : ''].filter(Boolean).join(' · ');
   let html = `<div class="card wfbar"><div class="wfsteps">${steps}<span class="spacer"></span>${info ? `<span class="sub wf-info">${w.state === 'CANCELLED' ? 'Цуцлагдсан · ' : ''}${info} <span class="wf-v">v${esc(w.version)}</span></span>` : ''}</div>
     <div class="wfacts">${btn.join('')}${main.join('')}</div></div>`;
@@ -4004,7 +4077,7 @@ function lessonDesc(l) {
 function lessonsHtml(f) {
   const ap = Array.isArray(f.lessons_applied) ? f.lessons_applied : [];
   if (!f.lessons_available && !ap.length) return '';
-  return `<details class="sum-sec"><summary>Захирлын өмнөх шийдвэрээс суралцсан — ${ap.length} / ${f.lessons_available || 0}</summary>
+  return `<details class="sum-sec"><summary title="Өмнөх ${f.lessons_available || 0} сургамжаас энэ тайланд ${ap.length} нь тохирсон">Өмнөх шийдвэрээс сурсан · ${ap.length}</summary>
     ${ap.length ? `<ul>${ap.map(a => `<li><span class="obadge lsn">${LSN_EFFECT[a.effect] || a.effect}</span> ${lessonDesc(lessonById(a.lesson_id))}${a.note ? `<div>${esc(plain(a.note))}</div>` : ''}${(a.issue_ids || []).length ? `<div>${a.issue_ids.map(id => `<span class="ref" data-issue="${esc(id)}">${esc(id)}</span>`).join(' ')}</div>` : ''}</li>`).join('')}</ul>`
       : '<p>Өмнөх тайлангуудын сургамж энэ тайланд тохирсонгүй.</p>'}
     <p class="v-q">Бусад тайлан дээр таны татгалзсан, засаж зөвшөөрсөн, гараар нэмсэн саналаас автоматаар суралцсан. Сургамж нь нотолгоо биш — санал бүр энэ тайлангийн ишлэл, нотолгоотой.</p></details>`;
