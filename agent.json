@@ -15,5 +15,48 @@
     "telemetry": "server/hefesto.js",
     "claims_tasks": false,
     "connectors": []
+  },
+  "registry": {
+    "code": "SP-118-04",
+    "type": "Specialist AI Agent",
+    "position_agent": "PA-118",
+    "decision_level": "L3",
+    "version": "2.0.0",
+    "owner": "❓ (Дотоод аудитын газрын захирал — нэрийг бөглөнө)",
+    "builder": "Э.Анужин",
+    "services": {
+      "primary": [
+        "AU-02"
+      ],
+      "secondary": [
+        "AU-05"
+      ]
+    },
+    "tools": [
+      "Вэб сервер (HTTPS, дотоод сүлжээ)",
+      "claude CLI — хязгаарлагдмал горим (Read, Glob, Grep, Write, Edit; бичих нь зөвхөн output/)",
+      "Google Drive (зөвхөн унших)",
+      "SMTP мэдэгдэл (анхдагчаар унтраалттай)",
+      "Hefesto телеметр"
+    ],
+    "data_scope": {
+      "reads": [
+        "Вэбээр оруулсан аудитын тайлан (.docx), хавсралт (.xlsx), аудитын хөтөлбөр, нотлох баримт",
+        "Хэрэглэгчийн өгсөн https линк",
+        "RPT-175 зөвлөмжийн статус"
+      ],
+      "writes": [
+        "Серверийн локал диск (jobs/, logs/)",
+        "Hefesto event",
+        "SMTP имэйл (тайлангийн агуулгагүй)"
+      ],
+      "personal_data": true
+    },
+    "human_checkpoints": [
+      "Захирал «AI хянуулах» дарж байж AI ажиллана",
+      "Саналыг аудиторт илгээх (release) нь зөвхөн захирал",
+      "Эцэслэн батлах нь захирал / админ; бэлтгэгч өөрийн тайланг батлахгүй",
+      "Verdict механикаар тооцогдоно; эцсийн шийдвэр хүнийх"
+    ]
   }
 }

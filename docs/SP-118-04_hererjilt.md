@@ -56,3 +56,15 @@
 | 4 | KPI самбар (хяналтын хугацаа, AI саналын нарийвчлал, давталтын дундаж) | — |
 | 5 | Регресс тест T-01…T-10-ыг автоматаар ажиллуулах | — |
 | 6 | Engagement-ээр эрх хязгаарлах, эрх шилжүүлэлт | — |
+
+## 6. Эргэн хяналтын тайлан ба зөвлөмжийн чанар (v1.1, 2026-12-07)
+
+| Нэмэлт | Энэ системд |
+|---|---|
+| Тайлангийн төрөл | `server/followup_report.js` `detectReportType` — гарчгаас «эргэн хяналт»; маягтын «Тайлангийн төрөл» |
+| M15 (D) тоо, хувь, давхардал, нотлох файл | `server/followup_report.js` `checkFollowupReport` → Rule Engine |
+| M15 (J) төлөв нотолгоогоор батлагдсан эсэх, дараагийн алхам, дүгнэлт | `prompts/system_prompt.md` §3 M15 → `followup_review` |
+| M08-13/14 зөвлөмжийн 6 шалгуур, сайжруулсан найруулга | `recommendation_check[].quality / suggested_rewrite`, санал бүрийн `suggested_text` (захирал зөвшөөрч, аудитор хүлээж авсан үед л тайланд орно) |
+| Туршилт | `tests/followup_report.test.js`, `tests/golden/followup_report/cases.json`, `tools/eval_followup.js` |
+
+Дэлгэрэнгүй, туршилтын журам: `docs/CHANGELOG_FOLLOWUP.md`.

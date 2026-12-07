@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const RQ = require('./recreq');
+const FR = require('./followup_report');
 
 const MAX_EXAMPLES = 6;
 
@@ -104,7 +105,7 @@ function checkReport(units, ctx) {
   // M03-05 — RC код
   const rcHits = scan(units, /\bRC-([A-Z])\b/g);
   const badRc = rcHits.filter(h => !'PHSCGTD'.includes(h.m[1]));
-  if (!rcHits.length && /шалтгаан/i.test(all)) {
+  if (!rcHits.length && /шалтгаан/i.test(all) && ctx.reportType !== 'followup') {   // эргэн хяналтад шинэ олдвор (5C) байдаггүй
     const h = scan(units, /шалтгаан/gi, paras)[0];
     add(issue({ rule: 'M03-05', severity: 'R2', category: '5C_MISSING', anchor: h?.u.id || null, quote: h ? quoteAt(h.u.text, h.index, h.match.length) : '',
       title: 'Шалтгааны ангиллын код огт алга',
@@ -167,7 +168,7 @@ function checkReport(units, ctx) {
 
   // M06-01 — WP / EVD лавлагаа
   const hasWp = /\bWP-[A-Z0-9]/.test(all), hasEvd = /\bEVD-[A-Z0-9]/.test(all);
-  if (!hasWp || !hasEvd) {
+  if ((!hasWp || !hasEvd) && ctx.reportType !== 'followup') {   // эргэн хяналтад нотолгоо нь «Холбоотой файл» баганад (M15-03)
     const miss = [!hasWp && 'ажлын баримт (WP-…)', !hasEvd && 'нотлох баримт (EVD-…)'].filter(Boolean).join(', ');
     add(issue({ rule: 'M06-01', severity: 'R1', category: 'EVIDENCE',
       title: 'Олдворт ажлын баримтын лавлагаа алга', issue: `Тайланд ${miss} кодын лавлагаа нэг ч удаа байхгүй.`,
@@ -345,7 +346,7 @@ function gate0(ctx, units) {
       required_action: 'Файлыг IAD_RPT174_<Нэр>_YYYY-MM-DD_v1.0.docx гэж нэрлэх.', evidence: [{ file: ctx.reportFile, source: ctx.reportFile, detail: 'файлын нэр' }],
       source: 'DOC-1911 Б.3', draft_source: true }));
   }
-  if (!inputs.program) {
+  if (!inputs.program && ctx.reportType !== 'followup') {   // эргэн хяналтад аудитын хөтөлбөр шаардахгүй
     partial.push('M02');
     insufficient.push('Аудитын хөтөлбөр ирээгүй — M02 (хөтөлбөрийн хэрэгжилт) PARTIAL');
     issues.push(issue({ rule: 'G0-03', module: 'G0', severity: 'R2', category: 'INPUT',
@@ -474,23 +475,25 @@ function checkRecReq(units, ctx) {
 /* ---------- Нийт ---------- */
 function runRules(ctx) {
   const units = unitsOf(ctx.doc || { blocks: [] });
+  ctx.reportType = FR.detectReportType((ctx.doc || {}).blocks, ctx.audit || {});
   const g = gate0(ctx, units);
   if (g.gate.status === 'REJECTED') return { gate0: g.gate, issues: [], facts: {}, insufficient_inputs: g.insufficient, partial_modules: g.partial };
   const r = checkReport(units, ctx);
   const inj = checkInjection(ctx.extractedDir, ctx.reportFile, units);
   const fu = checkFollowup(units, ctx);
   const rq = checkRecReq(units, ctx);
+  const fr = ctx.reportType === 'followup' ? FR.checkFollowupReport((ctx.doc || {}).blocks, ctx) : { issues: [], facts: {} };
   if (!ctx.recreq) g.insufficient.push('Зөвлөмжийн шаардлагын матриц (RPT175 нөлөөлөл) оруулаагүй — M08-11, M08-12 шалгаагүй, баримтын нэрийг каталогтой тулгаагүй');
-  const issues = [...g.issues, ...(inj ? [inj] : []), ...r.issues, ...fu.issues];
+  const issues = [...g.issues, ...(inj ? [inj] : []), ...r.issues, ...fu.issues, ...fr.issues];
   return {
-    gate0: g.gate, issues, insufficient_inputs: g.insufficient, partial_modules: g.partial,
-    facts: { ...g.facts, ...r.facts, ...fu.facts, ...rq.facts, prompt_injection_detected: !!inj, report_file: ctx.reportFile, source_doc_id: ctx.sourceDocId,
+    gate0: g.gate, issues, insufficient_inputs: g.insufficient, partial_modules: g.partial, report_type: ctx.reportType,
+    facts: { report_type: ctx.reportType, ...g.facts, ...r.facts, ...fu.facts, ...rq.facts, ...fr.facts, prompt_injection_detected: !!inj, report_file: ctx.reportFile, source_doc_id: ctx.sourceDocId,
       checked_rules: CHECKED_RULES },
   };
 }
 
 // Rule Engine-ийн кодоор шалгадаг шалгуурууд (G0-01-ийг сервер эхлүүлэхэд шалгана)
-const CHECKED_RULES = ['G0-01', 'G0-02', 'G0-03', 'G0-04', 'G0-05', 'G0-06', 'M01-02', 'M02-05', 'M03-05', 'M03-10', 'M04-01', 'M04-02', 'M06-01', 'M06-02', 'M07-02', 'M07-06', 'M09-03', 'M10-01', 'M10-04', 'M11-01', 'M11-02', 'M11-03', 'M11-06', 'M12-01', 'M12-02', 'M12-03', 'M12-04', 'M12-05'];
+const CHECKED_RULES = ['G0-01', 'G0-02', 'G0-03', 'G0-04', 'G0-05', 'G0-06', 'M01-02', 'M02-05', 'M03-05', 'M03-10', 'M04-01', 'M04-02', 'M06-01', 'M06-02', 'M07-02', 'M07-06', 'M09-03', 'M10-01', 'M10-04', 'M11-01', 'M11-02', 'M11-03', 'M11-06', 'M12-01', 'M12-02', 'M12-03', 'M12-04', 'M12-05', ...FR.CHECKED_RULES];
 
 module.exports = { runRules, unitsOf, quoteAt, CHECKED_RULES };
 

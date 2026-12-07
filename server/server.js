@@ -791,6 +791,7 @@ async function handle(req, res) {
     for (const cat of C.CATEGORIES) fs.mkdirSync(path.join(dir, 'input', cat), { recursive: true });
     const audit = {};
     for (const k of ['name', 'code', 'branch', 'objective', 'period', 'fieldwork', 'report_date', 'notes']) audit[k] = body[k] ? String(body[k]).slice(0, 2000) : (parent?.job.audit?.[k] || '');
+    audit.report_type = ['followup', 'branch'].includes(body.report_type) ? body.report_type : (parent?.job.audit?.report_type || '');   // хоосон = автоматаар таних
     // Цэвэрлэх: илүү зай, хашилтын доторх зай, ганцаар үлдсэн хашилт (жишээ «“ ЭРДЭНЭТ”» → «“ЭРДЭНЭТ”»)
     for (const k of ['name', 'code', 'branch']) audit[k] = C.normTitle(audit[k]);
     audit.code = audit.code.toUpperCase();

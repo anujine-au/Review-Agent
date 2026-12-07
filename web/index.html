@@ -277,8 +277,8 @@ h1.page { font-size: 24px; margin: 0; font-weight: 700; letter-spacing: -.01em; 
 .dp-f { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; color: var(--muted); font-size: 12px; }
 .dp-f .btn { margin-left: auto; }
 @media (max-width: 720px) { .dp-pre { display: none; } .dp-m + .dp-m { display: none; } }
-#fBranch { width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
-#fBranch:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+#fBranch, #fType { width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+#fBranch:focus, #fType:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
 input[type=text], input[type=password], textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
 textarea { resize: vertical; min-height: 64px; }
@@ -1050,6 +1050,10 @@ mark.R3 { text-decoration: underline dotted var(--minor); text-underline-offset:
 .qwait { font-size: 13.5px; color: var(--text-2); background: var(--accent-2); border-radius: 8px; padding: 8px 12px; margin: 4px 0 12px; }
 .fbsev { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 12.5px; margin-top: 6px; }
 @media print { .row .para, .row .side { position: static; } .rsev, .cmt-loc { display: none; } }
+/* Зөвлөмжийн сайжруулсан найруулга (M08-14) */
+.rq-rw td { border-top: 0 !important; padding-top: 0 !important; }
+.rq-rw-b { background: var(--accent-2); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.55; }
+.rq-rw-l { display: inline-block; font-weight: 700; color: var(--accent); margin-right: 8px; }
 /* Тайлангийн хуудас — эмхэлсэн бүтэц (2026-12) */
 .jh-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 13px; color: var(--muted); }
 .jh-line .jh-dot { font-style: normal; margin: 0 8px; color: var(--border-strong); }
@@ -1242,6 +1246,8 @@ mark.R3 { text-decoration: underline dotted var(--minor); text-underline-offset:
         <div id="metaMsg" class="msg hidden"></div>
         <div class="grid3">
           <div><label class="f" for="fName">Аудитын нэр</label><input id="fName" type="text" placeholder="Зээлийн процессын аудит"></div>
+          <div><label class="f" for="fType">Тайлангийн төрөл</label><select id="fType" title="Эргэн хяналтын тайланд зөвлөмж бүрийн хэрэгжилт, нотолгоо, тоо, хувийг тусгайлан шалгана">
+            <option value="">Автоматаар таних</option><option value="branch">Аудитын тайлан</option><option value="followup">Эргэн хяналтын тайлан</option></select></div>
           <div><label class="f" for="fCode">Аудитын дугаар <span style="color:var(--crit)" aria-hidden="true">*</span></label><input id="fCode" type="text" placeholder="IA-2026-014" required aria-required="true"></div>
           <div><label class="f" for="fBranch">Салбар</label><select id="fBranch">
             <option value="">— Салбар сонгох —</option>
@@ -1380,7 +1386,7 @@ const SEV_CNT = { R1: 'c', R2: 'mj', R3: 'mn', R4: 'sg' };
 const VERDICT_MN = { READY: 'Батлахад бэлэн', READY_WITH_FIXES: 'Засвартайгаар батлах боломжтой', NOT_READY: 'Батлахад бэлэн биш — засварлуулах', ESCALATE: 'Захиралд нэн даруй мэдэгдэх', RUN_REJECTED: 'Хяналт эхлэх боломжгүй' };
 const VERDICT_CLS = { READY: 'pass', READY_WITH_FIXES: 'rev', NOT_READY: 'fail', ESCALATE: 'esc', RUN_REJECTED: 'fail' };
 const CONF_MN = { High: 'Итгэл: өндөр', Medium: 'Итгэл: дунд', Low: 'Итгэл: бага — аудитороос тодруулах' };
-const MODULES = { G0: 'Оролтын бүрэн байдал', M01: 'Бүтэц ба бүрдэл', M02: 'Зорилго ба хамрах хүрээ', M03: '5C бүрэн байдал', M04: 'Зэрэглэлийн калибровк', M05: 'Тоон нийцэл', M06: 'Нотолгоо ба мөшгөх чадвар', M07: 'Нийцлийн эрсдэл', M08: 'Зөвлөмжийн чанар', M09: 'Удирдлагын хариу', M10: 'Follow-up ба хамаарал', M11: 'Хэл найруулга, формат', M12: 'Кодчлол, хувилбар, нууцлал', M13: 'Нэмэлт логик (AI-INSIGHT)', M14: 'Хувилбарын харьцуулалт' };
+const MODULES = { G0: 'Оролтын бүрэн байдал', M01: 'Бүтэц ба бүрдэл', M02: 'Зорилго ба хамрах хүрээ', M03: '5C бүрэн байдал', M04: 'Зэрэглэлийн калибровк', M05: 'Тоон нийцэл', M06: 'Нотолгоо ба мөшгөх чадвар', M07: 'Нийцлийн эрсдэл', M08: 'Зөвлөмжийн чанар', M09: 'Удирдлагын хариу', M10: 'Follow-up ба хамаарал', M11: 'Хэл найруулга, формат', M12: 'Кодчлол, хувилбар, нууцлал', M13: 'Нэмэлт логик (AI-INSIGHT)', M14: 'Хувилбарын харьцуулалт', M15: 'Эргэн хяналтын тайлан' };
 const SC_MN = { PASS: 'Хэвийн', FAIL: 'Ноцтой асуудалтай', PARTIAL: 'Хэсэгчлэн', 'N/A': 'Хамаарахгүй' };
 const DEC_MN = { APPROVED: 'Зөвшөөрсөн', EDITED: 'Засаж зөвшөөрсөн', REJECTED: 'Татгалзсан' };
 const DEC_CLS = { APPROVED: 'acc', EDITED: 'edt', REJECTED: 'rej' };
@@ -2277,6 +2283,7 @@ async function detectMeta(file, link) {
   set('#fPeriod', meta.period, 'Аудит хамарсан хугацаа');
   set('#fWork', meta.fieldwork, 'Аудитыг гүйцэтгэсэн хугацаа');
   set('#fDate', meta.report_date, 'Тайлангийн огноо');
+  set('#fType', meta.report_type, 'Төрөл: эргэн хяналт');
   if (filled.length) { mm.className = 'msg ok'; mm.textContent = `✓ Тайлангаас бөглөлөө: ${filled.join(', ')}. Шалгаад шаардлагатай бол засна уу.`; }
   else if (Object.keys(meta).length) { mm.className = 'msg'; mm.textContent = 'Тайлангаас танисан мэдээлэл аль хэдийн бөглөсөн талбартай давхцаж байгаа тул өөрчлөөгүй.'; }
   else { mm.className = 'msg'; mm.textContent = 'Тайлангаас аудитын мэдээлэл олдсонгүй — гараар бөглөнө үү.'; }
@@ -2314,7 +2321,7 @@ async function setNewMode(parentId, pcId = null) {
     let j; try { j = await api(`/api/jobs/${pcFrom}`); } catch (e) { $('#rcBanner').textContent = 'Өөрөө шалгасан тайлан олдсонгүй: ' + e.message; return; }
     if (pcFrom !== pcId) return;
     const a = j.audit || {}, pc = j.precheck || {};
-    [['#fName', a.name], ['#fCode', a.code], ['#fPeriod', a.period], ['#fWork', a.fieldwork], ['#fDate', a.report_date], ['#fObjective', a.objective]].forEach(([k, v]) => { if (!$(k).value) $(k).value = v || ''; });
+    [['#fName', a.name], ['#fCode', a.code], ['#fType', a.report_type], ['#fPeriod', a.period], ['#fWork', a.fieldwork], ['#fDate', a.report_date], ['#fObjective', a.objective]].forEach(([k, v]) => { if (!$(k).value) $(k).value = v || ''; });
     if (a.branch && !$('#fBranch').value) { if (![...$('#fBranch').options].some(o => o.value === a.branch)) $('#fBranch').add(new Option(a.branch, a.branch)); $('#fBranch').value = a.branch; }
     $('#optMask').checked = j.mask !== false; $('#optImages').checked = !!j.send_images;
     $('#precheckBtn').disabled = !pc.left; if (!pc.left) $('#precheckBtn').title = `Өөрөө шалгах дээд тоо (${pc.max} удаа) хүрсэн`;
@@ -2334,7 +2341,7 @@ async function setNewMode(parentId, pcId = null) {
   let j; try { j = await api(`/api/jobs/${parentId}`); } catch (e) { $('#rcBanner').textContent = 'Анхны review олдсонгүй: ' + e.message; return; }
   if (recheckParent !== parentId) return;
   const a = j.audit || {};
-  [['#fName', a.name], ['#fCode', a.code], ['#fBranch', a.branch], ['#fPeriod', a.period], ['#fWork', a.fieldwork], ['#fDate', a.report_date], ['#fObjective', a.objective]].forEach(([k, v]) => { if (!$(k).value) $(k).value = v || ''; });
+  [['#fName', a.name], ['#fCode', a.code], ['#fType', a.report_type], ['#fBranch', a.branch], ['#fPeriod', a.period], ['#fWork', a.fieldwork], ['#fDate', a.report_date], ['#fObjective', a.objective]].forEach(([k, v]) => { if (!$(k).value) $(k).value = v || ''; });
   // Өмнө гараар бичсэн, жагсаалтад байхгүй салбарын нэр
   if (a.branch && !$('#fBranch').value) { $('#fBranch').add(new Option(a.branch, a.branch)); $('#fBranch').value = a.branch; }
   const w = j.workflow || {}, nv = (w.version || 1) + 1;
@@ -2449,7 +2456,7 @@ $$('input[data-dp]').forEach(inp => {
 document.addEventListener('mousedown', e => { if (dpState.input && !dpState.el.contains(e.target) && e.target !== dpState.input) dpClose(); });
 addEventListener('resize', dpClose);
 function resetForm() {
-  ['#fName', '#fCode', '#fBranch', '#fBranchOther', '#fPeriod', '#fWork', '#fDate', '#fObjective', '#fNotes'].forEach(s => $(s).value = ''); $('#fBranchOther').classList.add('hidden');
+  ['#fName', '#fCode', '#fType', '#fBranch', '#fBranchOther', '#fPeriod', '#fWork', '#fDate', '#fObjective', '#fNotes'].forEach(s => $(s).value = ''); $('#fBranchOther').classList.add('hidden');
   $('#metaMsg').className = 'msg hidden'; detectSeq++;
   $('#optMask').checked = true; $('#optImages').checked = false;
   $$('.drop.opt').forEach(d => d.classList.add('hidden'));
@@ -2518,7 +2525,7 @@ async function sendNew(mode) {
     msg.textContent = 'Review үүсгэж байна…';
     const { id } = await api('/api/jobs', { method: 'POST', body: JSON.stringify({
       name: $('#fName').value, code: $('#fCode').value, branch: branchVal(), period: $('#fPeriod').value, fieldwork: $('#fWork').value,
-      report_date: $('#fDate').value, objective: $('#fObjective').value, notes: $('#fNotes').value,
+      report_date: $('#fDate').value, objective: $('#fObjective').value, notes: $('#fNotes').value, report_type: $('#fType').value,
       mask: $('#optMask').checked, send_images: $('#optImages').checked, parent_id: recheckParent || undefined,
       team: recheckParent ? undefined : $$('#teamList input:checked').map(x => x.value),
       precheck: isPc || undefined, precheck_prev: isPc && pcFrom || undefined, precheck_id: !isPc && pcFrom || undefined }) });
@@ -2706,6 +2713,7 @@ function renderJob() {
     <h1 class="page">${esc(calmTitle(title))}</h1>
     <div class="jh-line">${[
       code && !String(title).includes(code) ? `<span class="jh-code">${esc(code)}</span>` : '',
+      isFollowup(j) ? '<span class="pill accent">Эргэн хяналтын тайлан</span>' : '',
       j.precheck ? `🔍 Өөрөө шалгах · ${esc(j.precheck.n || 1)}-р шалгалт` : `v${esc(ver)} · ${j.parent_id ? 'засварласан хувилбар' : 'анхны илгээлт'}`,
       branch ? `Салбар ${esc(branch)}` : '',
       by ? esc(by) : '',
@@ -2868,7 +2876,9 @@ function renderResult(j) {
   const fu = Array.isArray(f.followup_check) ? f.followup_check : [];
   if (fu.length) tabs.push(['fu', 'Follow-up', fu.filter(r => String(r.in_report).toUpperCase() === 'NO').length || null]);
   const rqc = Array.isArray(f.recommendation_check) ? f.recommendation_check : [];
-  if (rqc.length) tabs.push(['rq', 'Зөвлөмжийн шаардлага', rqc.filter(r => (r.missing || []).length || ['WEAKER', 'DIFFERENT'].includes(String(r.precedent_consistent).toUpperCase())).length || null]);
+  const frv = f.followup_review && f.followup_review.applies !== false && Array.isArray(f.followup_review.items) ? f.followup_review : null;
+  if (frv && frv.items.length) tabs.splice(1, 0, ['fr', 'Эргэн хяналт', frv.items.filter(r => String(r.status_supported).toUpperCase() !== 'YES').length || null]);
+  if (rqc.length) tabs.push(['rq', 'Зөвлөмжийн чанар', rqc.filter(r => String(r.meets_standard).toUpperCase() === 'NO' || (r.missing || []).length || ['WEAKER', 'DIFFERENT'].includes(String(r.precedent_consistent).toUpperCase())).length || null]);
   if (scd.length) tabs.push(['score', 'Онооны хуудас', null]);
   tabs.push(['full', 'Бүтэн тайлан', null]);
   tabs.push(['orig', 'Эх файлууд', null]);   // эрхийг сервер шалгана
@@ -3539,6 +3549,7 @@ function renderRecReq(rows) {
   const PREC = { YES: ['Нийцсэн', 'ok'], WEAKER: ['Өмнөхөөс сул', 'bad'], DIFFERENT: ['Зөрүүтэй', 'bad'], 'N/A': ['—', 'na'] };
   const pill = (map, v) => { const m = map[String(v ?? '').toUpperCase()] || [v || '—', 'na']; return `<span class="st ${m[1]}">${esc(m[0])}</span>`; };
   const bad = rows.filter(r => (r.missing || []).length).length;
+  if (rows.some(r => r.quality || r.meets_standard)) return renderRecQuality(rows);
   return `<div class="card pad" style="margin-bottom:10px"><b>${rows.length} зөвлөмжөөс ${bad} нь шаардлагын бүрдэл дутуу.</b>
       <div class="sub" style="margin-top:4px">Хариуцагч, хугацаа, нотолгоо заавал; хяналт тогтоох зөвлөмжид хаалт/босго; суваг ялгаатай бол сегмент. Зорилтот баримтыг RPT175 нөлөөллийн матрицын баримтын каталогтой (нэр + газраар) тулгав.</div></div>
     <div class="card tbl"><table><thead><tr><th>Зөвлөмж</th><th>Төрөл · зорилтот баримт</th><th>Хариуцагч</th><th>Хугацаа</th><th>Нотолгоо</th><th>Хаалт / босго</th><th>Баримт эзэмшигч</th><th>Өмнөх зөвлөмж</th><th>Дутуу</th></tr></thead><tbody>
@@ -3547,6 +3558,46 @@ function renderRecReq(rows) {
       <td>${yn(r.elements?.owner)}</td><td>${yn(r.elements?.deadline)}</td><td>${yn(r.elements?.evidence)}</td><td>${yn(r.elements?.gate_or_threshold)}</td>
       <td>${yn(r.owner_is_doc_owner)}</td><td>${pill(PREC, r.precedent_consistent)}${r.precedent ? `<br><span class="sub">${esc(r.precedent)}</span>` : ''}</td>
       <td>${(r.missing || []).length ? (r.missing || []).map(m => `<div style="color:var(--crit);font-size:12px">${esc(m)}</div>`).join('') : '<span style="color:var(--ok)">—</span>'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+// M15 · Эргэн хяналт: зөвлөмж бүрийн төлөв нотолгоогоор батлагдсан эсэх
+function isFollowup(j) { return j?.audit?.report_type === 'followup' || !!(current?.findings?.followup_review?.applies && current.findings.followup_review.items?.length); }
+function renderFollowupReview(fr) {
+  const items = (fr && Array.isArray(fr.items)) ? fr.items : [];
+  if (!items.length) return '<div class="card empty">Эргэн хяналтын шалгалт энэ review-д алга.</div>';
+  const U = v => String(v ?? '').toUpperCase();
+  const tri = (v, map) => { const m = map[U(v)] || [v || '—', 'na']; return `<span class="st ${m[1]}">${esc(m[0])}</span>`; };
+  const EV = { STRONG: ['Хангалттай', 'ok'], WEAK: ['Сул', 'part'], NONE: ['Алга', 'bad'] };
+  const YN = { YES: ['Тийм', 'ok'], PARTIAL: ['Хэсэгчлэн', 'part'], NO: ['Үгүй', 'bad'], UNCLEAR: ['Тодорхойгүй', 'part'], 'N/A': ['—', 'na'] };
+  const off = items.filter(r => U(r.status_supported) !== 'YES');
+  const conc = U(fr.conclusion_consistent);
+  return `<div class="card pad" style="margin-bottom:10px"><b>${items.length} зөвлөмжөөс ${off.length} нь тайланд бичсэн төлөв нотолгоогоор бүрэн батлагдаагүй.</b>
+      <div class="sub" style="margin-top:4px">Төлөв бүрийг нотлох файл, аудиторын баталгаажуулалтын бичвэр, суурь шалтгаан арилсан эсэхээр тулгав (DOC-1912 §10–11). Тоо, хувь, давхардлыг систем кодоор шалгасан — «Тайлан дээрх тэмдэглэл» табд.${fr.prior_audit?.report_ref ? ` Эх аудит: <b>${esc(fr.prior_audit.report_ref)}</b>.` : ''}</div>
+      ${conc && conc !== 'UNKNOWN' ? `<div style="margin-top:6px">Ерөнхий дүгнэлт төлөвүүдтэй ${conc === 'YES' ? '<b style="color:var(--ok)">нийцсэн</b>' : '<b style="color:var(--crit)">нийцээгүй</b>'}${fr.conclusion_note ? ' — ' + esc(fr.conclusion_note) : ''}</div>` : ''}</div>
+    <div class="card tbl"><table><thead><tr><th>№</th><th>Зөвлөмж · нэгж</th><th>Тайлан дахь төлөв</th><th>Нотолгоо</th><th>Баталгаажуулалт нийцсэн</th><th>Суурь шалтгаан</th><th>Төлөв батлагдсан</th><th>Санал болгох төлөв</th><th>Дараагийн алхам</th></tr></thead><tbody>
+    ${items.map(r => `<tr${U(r.status_supported) !== 'YES' ? ' style="background:var(--crit-bg)"' : ''}><td><b>${esc(r.rec_no ?? '')}</b></td>
+      <td>${esc(r.recommendation || '')}<br><span class="sub">${esc(r.unit || '')}${r.deadline ? ' · хугацаа ' + esc(r.deadline) : ''}</span>${r.anchor && anchorKey(r.anchor) ? ' ' + (linkHtml({ anchor: r.anchor, category: 'report' }) || '') : ''}${(r.issue_ids || []).length ? `<div>${r.issue_ids.map(id => `<span class="ref" data-issue="${esc(id)}">${esc(id)}</span>`).join(' ')}</div>` : ''}</td>
+      <td>${esc(r.status_reported || '—')}</td>
+      <td>${tri(r.evidence, EV)}${r.evidence_note ? `<div class="sub">${esc(r.evidence_note)}</div>` : ''}</td>
+      <td>${tri(r.auditor_verification_consistent, YN)}</td><td>${tri(r.root_cause_addressed, YN)}</td><td>${tri(r.status_supported, YN)}</td>
+      <td>${r.suggested_status && r.suggested_status !== r.status_reported ? `<b>${esc(r.suggested_status)}</b>` : '<span class="sub">—</span>'}</td>
+      <td>${tri(r.next_step_defined, YN)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+// M08-13/14 · Зөвлөмжийн чанарын 6 шалгуур ба сайжруулсан найруулга
+function renderRecQuality(rows) {
+  const U = v => String(v ?? '').toUpperCase();
+  const Q = [['specific', 'Тодорхой'], ['measurable', 'Хэмжигдэхүйц'], ['achievable', 'Хэрэгжих боломжтой'], ['owner', 'Хариуцагч'], ['deadline', 'Хугацаа'], ['risk_aligned', 'Эрсдэлтэй нийцсэн']];
+  const mark = v => U(v) === 'YES' ? '<span style="color:var(--ok)" title="Хангасан">✓</span>' : U(v) === 'NO' ? '<span style="color:var(--crit)" title="Хангаагүй">✕</span>' : U(v) === 'PARTIAL' ? '<b style="color:var(--major)" title="Хэсэгчлэн">½</b>' : '<span class="sub">—</span>';
+  const bad = rows.filter(r => U(r.meets_standard) === 'NO');
+  return `<div class="card pad" style="margin-bottom:10px"><b>${rows.length} зөвлөмжөөс ${bad.length} нь шаардлага хангаагүй${bad.filter(r => r.suggested_rewrite).length ? `, ${bad.filter(r => r.suggested_rewrite).length}-д сайжруулсан найруулга санал болгосон` : ''}.</b>
+      <div class="sub" style="margin-top:4px">Тодорхой · хэмжигдэхүйц · хэрэгжих боломжтой · хариуцагч · хугацаа · эрсдэлтэй нийцсэн эсэхийг үнэлэв (GIAS 14.4; DOC-1912 §8, Хав. Б). Санал болгосон найруулга <b>эх тайланг өөрчлөхгүй</b> — захирал зөвшөөрч, аудитор хүлээж авсан үед л тайланд орно.</div></div>
+    <div class="card tbl"><table><thead><tr><th>Зөвлөмж</th>${Q.map(([, l]) => `<th style="text-align:center">${l}</th>`).join('')}<th>Дүгнэлт</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${r.rec_no ? esc(r.rec_no) + '. ' : ''}${esc(r.finding || '')}</b>${r.unit ? `<br><span class="sub">${esc(r.unit)}${r.followup_status ? ' · ' + esc(r.followup_status) : ''}</span>` : ''}${r.anchor && anchorKey(r.anchor) ? ' ' + (linkHtml({ anchor: r.anchor, category: 'report' }) || '') : ''}</td>
+      ${Q.map(([k]) => `<td style="text-align:center">${mark(r.quality?.[k])}</td>`).join('')}
+      <td>${U(r.meets_standard) === 'NO' ? '<span class="st bad">Хангаагүй</span>' : U(r.meets_standard) === 'YES' ? '<span class="st ok">Хангасан</span>' : '<span class="sub">—</span>'}${r.weakness ? `<div class="sub">${esc(r.weakness)}</div>` : ''}</td></tr>
+      ${r.suggested_rewrite ? `<tr class="rq-rw"><td colspan="${Q.length + 2}"><div class="rq-rw-b"><span class="rq-rw-l">Санал болгох найруулга</span>${esc(r.suggested_rewrite)}${(r.issue_ids || []).length ? ` <span class="sub">· тэмдэглэл: ${r.issue_ids.map(id => `<span class="ref" data-issue="${esc(id)}">${esc(id)}</span>`).join(' ')}</span>` : ''}</div></td></tr>` : ''}`).join('')}
     </tbody></table></div>`;
 }
 // Оруулсан эх файлууд — хувилбар (C1 анхны review, C2… дахин хяналт) бүрээр
@@ -3618,6 +3669,7 @@ function renderTab(tab, d) {
   if (tab === 'prog') return renderProgram(d.pc);
   if (tab === 'fu') return renderFollowup(d.fu || []);
   if (tab === 'orig') return renderOriginals();
+  if (tab === 'fr') return renderFollowupReview(d.f.followup_review);
   if (tab === 'rq') return renderRecReq(Array.isArray(d.f?.recommendation_check) ? d.f.recommendation_check : []);
   return `<div class="card md">${md(current.report || '')}</div>`;
 }

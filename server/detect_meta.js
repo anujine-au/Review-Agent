@@ -12,6 +12,7 @@
 */
 
 const { convertDocx, convertPdf } = require('./extract');
+const { detectReportType } = require('./followup_report');
 
 const HEAD_BLOCKS = 60;   // тайлангийн эхний хэсэг (нүүр, гарчиг) л хангалттай
 const LABELS = {
@@ -82,6 +83,7 @@ function detect(blocks) {
     // Тайлангийн огноо нэг өдөр — хугацаа бичсэн бол эхний огноог авна
     else if (!out.report_date && LABELS.report_date.test(label)) { const v = normDates(value).split(' –')[0]; if (v) out.report_date = v; }
   }
+  if (detectReportType(blocks) === 'followup') out.report_type = 'followup';   // эргэн хяналтын тайлан
   return out;
 }
 

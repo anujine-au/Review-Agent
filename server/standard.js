@@ -6,19 +6,20 @@
 */
 
 const API_VERSION = 'v1';
-const RULEPACK = 'RP-SP11804-v1.0';
-const PROMPT_TEMPLATE_ID = 'PT-SP11804-SYS-v1.0';
+const RULEPACK = 'RP-SP11804-v1.1';   // v1.1 (2026-12-07): M15 эргэн хяналт, M08-13/14 зөвлөмжийн чанар
+const PROMPT_TEMPLATE_ID = 'PT-SP11804-SYS-v1.1';
 const RECHECK_TEMPLATE_ID = 'PT-SP11804-M14-v1.0';
 const SCHEMA_VERSION = 3;
 
 const SEVERITIES = ['R1', 'R2', 'R3', 'R4'];
 const SEV_RANK = { R1: 0, R2: 1, R3: 2, R4: 3 };
-const MODULES = ['G0', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13', 'M14'];
+const MODULES = ['G0', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'];
 const MODULE_NAMES = {
   G0: 'Оролтын бүрэн байдал', M01: 'Бүтэц ба бүрдэл', M02: 'Зорилго ба хамрах хүрээ', M03: '5C бүрэн байдал',
   M04: 'Зэрэглэлийн калибровк', M05: 'Тоон нийцэл', M06: 'Нотолгоо ба мөшгөх чадвар', M07: 'Нийцлийн эрсдэл',
   M08: 'Зөвлөмжийн чанар', M09: 'Удирдлагын хариу', M10: 'Follow-up ба хамаарал', M11: 'Хэл найруулга, формат',
   M12: 'Кодчлол, хувилбар, нууцлал', M13: 'Нэмэлт логик (AI-INSIGHT)', M14: 'Хувилбарын харьцуулалт',
+  M15: 'Эргэн хяналтын тайлан',
 };
 const VERDICTS = ['READY', 'READY_WITH_FIXES', 'NOT_READY', 'ESCALATE', 'RUN_REJECTED'];
 const ESCALATE_TYPES = new Set(['AML_24H', 'CYBER_1H', 'COI']);

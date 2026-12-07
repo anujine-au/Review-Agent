@@ -73,13 +73,13 @@ function runProcess(cmd, args, opts, onLine) {
   });
 }
 
-function buildPrompt(job, mask, imageNote, lessonCount = 0) {
+function buildPrompt(job, mask, imageNote, lessonCount = 0, reportType = 'branch') {
   const maskNote = mask
     ? '- PRIVACY: personal data has been replaced by tokens such as [PERSON-0001], [ID-0001], [PHONE-0001], [EMAIL-0001], [ADDR-0001], [ACCT-0001]. The same token always means the same real value across all files, so you can still count, match and cross-check by token. Copy tokens verbatim (including brackets) into your output; never try to guess, reconstruct or comment on the real values.'
     : '';
   return `You are the SP-118-04 internal audit report final-review agent described in agent/prompts/system_prompt.md (Prompt_Template_ID ${S.PROMPT_TEMPLATE_ID}, rulepack ${S.RULEPACK}).
 Read and follow exactly, in this order: agent/prompts/system_prompt.md, agent/config/decision_rules.md, agent/config/writing_standard.md, agent/prompts/output_template.md.
-These rules come from the department's SP-118-04 standard pack and its source documents (GIAS 2024, DOC-1900…DOC-1919, the 2023 report-writing methodology). Work through G0 and modules M01–M13 in order, put the module and criterion ID (e.g. "M03-05") and the source document clause in every issue, use severities R1 / R2 / R3 / R4 and confidence High / Medium / Low exactly as defined, and fill "impacts" using the dependency matrix in decision_rules.md §4. The verdict, counts and scorecard are recomputed by the system afterwards.
+These rules come from the department's SP-118-04 standard pack and its source documents (GIAS 2024, DOC-1900…DOC-1919, the 2023 report-writing methodology). Work through G0 and modules M01–M13 in order (plus M15 for a follow-up report), put the module and criterion ID (e.g. "M03-05") and the source document clause in every issue, use severities R1 / R2 / R3 / R4 and confidence High / Medium / Low exactly as defined, and fill "impacts" using the dependency matrix in decision_rules.md §4. The verdict, counts and scorecard are recomputed by the system afterwards.
 
 Files for this review (all paths relative to the current directory):
 - facts/gate0.json and facts/rule_engine.json — results of the deterministic Rule Engine (inputs received, Source_Doc_ID, annex references, codes found, and the issues it already raised). Treat them as verified facts. Do NOT repeat any issue listed there (same rule on the same matter); the system adds them itself.
@@ -104,7 +104,10 @@ The user reads your review ON TOP OF THEIR OWN REPORT: each issue in review_find
 - "quote" must be copied character-for-character from that paragraph (keep tokens as they are);
 - PLAIN LANGUAGE: titles, issue, required_action, headline, executive_summary, decision_points and required_actions are read by auditors and the director, not by developers. Write natural Mongolian; never mention internal criterion/module codes (M03-05, G0-04, R1 …) or English jargon (body, CAE, MAP, anchor, token) in those texts — say «тайлангийн үндсэн хэсэг», «ДАГ-ын захирал», «арга хэмжээний төлөвлөгөө». Keep codes only in "module"/"rule" and document references (DOC-1912 §5.2) only in "source".
 - BE CONCISE. The user first sees only each issue's title, and opens details only if interested. Title ≤ 8 words and self-explanatory; issue ≤ 2 short sentences; required_action 1 sentence; why_it_matters 1 sentence; headline 1 sentence; executive_summary ≤ 3 sentences; required_actions ≤ 12 words each;
-- fill headline, executive_summary, decision_points, five_c, numerical_validation, recommendation_deadlines, escalations, kb_conflicts, insufficient_inputs, missing_elements, program_coverage, followup_check, recommendation_check and required_actions; set "schema_version": 3. Number issues REV-001, REV-002 … (the system renames them).
+${reportType === 'followup' ? `- REPORT TYPE: this is a FOLLOW-UP report (эргэн хяналтын тайлан) — facts/rule_engine.json has "report_type": "followup" and the verified followup_units, followup_items and followup_duplicates (counts, rates, double counting already checked; do not recount or repeat them). It assesses the implementation of an earlier audit's recommendations, so apply module M15 (system_prompt §3) and use M03/M04/M02-04/M06-01 only for NEW findings the report states. For every row of followup_items write one row of "followup_review.items" (is the reported status supported by the evidence file and the auditor's verification text? root cause addressed? next step defined?). Apply M08-13/M08-14 to every carried-forward recommendation (status not implemented / partial) and to the report's own follow-on task: rate the six qualities and, when it falls short, give an improved wording in "suggested_rewrite" and in that issue's "suggested_text". Never rewrite recommendations that are already implemented.
+` : `- Set "followup_review": {"applies": false, "items": []} (this is not a follow-up report). Rate every recommendation in "recommendation_check" against the six qualities of M08-13 and give an improved wording (M08-14) in "suggested_rewrite" and in the issue's "suggested_text" when it falls short.
+`}- Improved wordings are SUGGESTIONS: they never change the report by themselves; the director approves them and the auditor applies them. Keep the original intent; never invent owners, dates, amounts or documents — write [АУДИТОР БАТАЛГААЖУУЛАХ: …] for anything the report does not give.
+- fill headline, executive_summary, decision_points, five_c, numerical_validation, recommendation_deadlines, escalations, kb_conflicts, insufficient_inputs, missing_elements, program_coverage, followup_check, recommendation_check, followup_review and required_actions; set "schema_version": 3. Number issues REV-001, REV-002 … (the system renames them).
 - Every quote is verified against the report afterwards; an issue whose quote cannot be found in the report is removed. Copy quotes exactly or leave "" when the matter is absent from the report.
 - EVIDENCE MUST BE CLICKABLE: the user clicks each evidence item to open that exact place in the original file. For every evidence item give structured fields: "file" = the ORIGINAL file name exactly as in the "# SOURCE:" line (e.g. "loans.xlsx", not "excel__loans.xlsx.txt" or the .profile.txt), "sheet" = Excel sheet name, "rows" = Excel row numbers such as "R4-R8" or "R6,R7", optional "cols" = column letters such as "B" or "B,C"; for Word/PDF files use "anchor" = "P12" / "T2R3" instead. Statistics taken from a .profile.txt must still point to the original Excel file, sheet and rows. Also set "source" to a short readable label like "loans.xlsx › Зээл › R6–R7".
 - In numerical_validation also give "ref": {file, sheet, rows, cols} (or {file, anchor}) for the main evidence of each metric.
@@ -227,7 +230,7 @@ function finalizeFindings(jobDir, { rules, cycle, eng, aiRun, lessons = [] }) {
   // Rule Engine давхардал: ижил шалгуур + ижил anchor-тай LLM саналыг үлдээхгүй
   const ruleKeys = new Set(rules.issues.map(r => `${r.rule}|${r.anchor}`));
   const ruleRules = new Set(rules.issues.map(r => r.rule));
-  const merged = [...rules.issues.map(r => ({ ...r })), ...kept.filter(it => !ruleKeys.has(`${it.rule}|${it.anchor}`) && !(ruleRules.has(it.rule) && /^(G0-0[2-6]|M01-02|M03-10|M04-01|M06-01|M06-02|M07-02|M07-06|M11-0[1236]|M12-0[1-5])$/.test(it.rule)))];
+  const merged = [...rules.issues.map(r => ({ ...r })), ...kept.filter(it => !ruleKeys.has(`${it.rule}|${it.anchor}`) && !(ruleRules.has(it.rule) && /^(G0-0[2-6]|M01-02|M03-10|M04-01|M06-01|M06-02|M07-02|M07-06|M11-0[1236]|M12-0[1-5]|M15-0[678])$/.test(it.rule)))];
   f.issues = merged.sort(issueSort);
   if (dropped.length) f.dropped_issues = dropped.map(it => ({ ...it, drop_reason: 'Ишлэл тайлангийн бичвэрээс олдоогүй (SP-118-04/03 AT-12)' }));
   S.assignIds(f, eng, cycle);
@@ -244,7 +247,13 @@ function finalizeFindings(jobDir, { rules, cycle, eng, aiRun, lessons = [] }) {
   f.review = { ...(f.review || {}), verdict, r1_count: c.r1, r2_count: c.r2, r3_count: c.r3, r4_count: c.r4, cycle_no: cycle, review_depth: 'FULL' };
   if (f.review.decision !== undefined) { f.review.llm_decision = f.review.decision; delete f.review.decision; }
   for (const k of ['major_count', 'moderate_count', 'minor_count']) delete f.review[k];
-  f.scorecard = S.computeScorecard(f.issues, { partial: rules.partial_modules || [], na: ['M14'], gate0Status: rules.gate0.status });
+  f.scorecard = S.computeScorecard(f.issues, { partial: rules.partial_modules || [], na: ['M14', ...(rules.report_type === 'followup' ? [] : ['M15'])], gate0Status: rules.gate0.status });
+  f.report_type = rules.report_type || 'branch';
+  if (f.report_type === 'followup') {   // M15: системийн тооцоог вэб, үнэлгээнд хадгална (sandbox/facts устдаг)
+    const F = rules.facts || {};
+    f.followup_facts = { units: F.followup_units || [], item_rows: F.followup_item_rows ?? null, unique: F.followup_unique_recommendations ?? null,
+      duplicates: F.followup_duplicates || [], items: F.followup_items || [], formula: F.followup_rate_formula || '' };
+  }
   f.ai_run = aiRun;
   writeJson(fPath, f);
   const sum = readJson(path.join(out, 'review_summary.json')) || {};
@@ -460,7 +469,7 @@ async function runJob(jobDir, ctl = { children: new Set() }) {
         const n = k => lessons.filter(l => l.kind === k).length;
         addEvent(jobDir, 'system', `Захирлын өмнөх шийдвэрээс ${lessons.length} сургамж ашиглана (татгалзсан ${n('REJECTED')}, зассан ${n('EDITED')}, гараар нэмсэн ${n('MANUAL')})`);
       }
-      prompt = buildPrompt(job, mask, imageNote, lessons.length);
+      prompt = buildPrompt(job, mask, imageNote, lessons.length, rules?.report_type);
     }
     fs.writeFileSync(path.join(jobDir, 'prompt.txt'), prompt, 'utf8');
     const arch = AL.archivePrompts(templateId, [path.join(PATHS.prompts, 'system_prompt.md'), path.join(PATHS.prompts, 'output_template.md'),

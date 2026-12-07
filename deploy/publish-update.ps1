@@ -2,6 +2,7 @@
 #   deploy\publish-update.cmd                                  1-2-р алхам
 #   deploy\publish-update.cmd -EcoPath C:\...\continuous_audit_agent_eco   + 3-р алхам
 #   deploy\publish-update.cmd -SkipServer                                          серверийг алгасах
+#   deploy\publish-update.cmd -Message "Тайлбар"                              commit-ын тайлбар
 #   deploy\publish-update.cmd -Remotes github,gitlab                        өөр remote руу push (анхдагч: github)
 param(
   [string]$ServerUser = 'user01',
@@ -10,7 +11,8 @@ param(
   [string]$EcoPath = '',
   [string[]]$Remotes = @('github'),
   [switch]$SkipPush,
-  [switch]$SkipServer
+  [switch]$SkipServer,
+  [string]$Message = ''
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -22,14 +24,17 @@ function Check($what) { if ($LASTEXITCODE -ne 0) { Write-Host "Алдаа: $what
 Step '1/3 Commit, push'
 $branch = (git branch --show-current).Trim(); Check 'git branch'
 if ($branch -ne 'main') { Write-Host "Одоо '$branch' branch дээр байна — main руу шилжээд дахин ажиллуулна уу." -ForegroundColor Red; exit 1 }
-$files = @('web/index.html', 'server/export.js', 'server/docs_prep.js', 'server/docs_annot.js', 'deploy/sync_to_eco.py', 'deploy/publish-update.ps1', 'deploy/publish-update.cmd')
-git add -- $files; Check 'git add'
+# Өмнө нь git-д байсан файлын өөрчлөлт + шинэ кодын файлууд (docs/ дахь видео, pptx зэрэг том файлыг оруулахгүй)
+git add -u; Check 'git add -u'
+$new = @('server/followup_report.js', 'tests/followup_report.test.js', 'tests/golden/followup_report/cases.json', 'tools/eval_followup.js',
+  'docs/CHANGELOG_FOLLOWUP.md', 'deploy/sync_to_eco.py', 'deploy/publish-update.ps1', 'deploy/publish-update.cmd') | Where-Object { Test-Path $_ }
+if ($new) { git add -- $new; Check 'git add' }
 git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) { Write-Host 'Commit хийх өөрчлөлт алга — өмнө нь commit хийсэн байна.' }
 else {
-  git commit -q -m 'Тайлангийн хуудсыг эмхэлсэн: «Таны ээлж» карт, нэг мөрт толгой, «⋯» цэс; R4 «Санал» → «Нэмэлт»' `
-    -m 'Толгойд код, хувилбар, салбар, илгээгч, огноо нэг мөрөнд; том үсгийн гарчгийг өгүүлбэрийн хэлбэрт. Хувилбарын түүх, цуцлах, устгах «⋯» цэсэнд. Шийдвэрлэх эрхтэй хүнд «Таны ээлж» карт (ахиц, R3/R4 бөөнөөр, эхний шийдээгүй санал руу). Verdict картын улаан хүрээг хасч, зэрэглэлийн зураас; захирлын шийдэх асуудал нээлттэй жагсаалт. R4-ийн нэр вэб, экспорт, Docs-д «Нэмэлт». deploy/sync_to_eco.py — Eco-гийн хуулбар, SOURCE.json-ийг шинэчилнэ.' `
-    -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`nClaude-Session: https://claude.ai/code/session_01Q6nbhzsDBZWhJTP2UbRAmm"
+  if (-not $Message) { $Message = Read-Host 'Commit-ын тайлбар (хоосон бол «Шинэчлэл»)'; if (-not $Message) { $Message = 'Шинэчлэл' } }
+  git --no-pager diff --cached --stat
+  git commit -q -m $Message -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`nClaude-Session: https://claude.ai/code/session_01Q6nbhzsDBZWhJTP2UbRAmm"
   Check 'git commit'
 }
 if (-not $SkipPush) { foreach ($r in $Remotes) { Write-Host "push → $r"; git push $r main; Check "git push $r" } }
