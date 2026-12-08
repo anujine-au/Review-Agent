@@ -1618,10 +1618,10 @@ function showLogin(msg, bad = true, mode = null) {
 function bumpIdle() { clearTimeout(idleTimer); if (token && sessionMinutes > 0) idleTimer = setTimeout(() => logout(`${sessionMinutes} минут идэвхгүй байсан тул автоматаар гарлаа.`), sessionMinutes * 60000); }
 ['click', 'keydown'].forEach(ev => document.addEventListener(ev, bumpIdle, { passive: true }));
 async function enterApp() {
-  try { me = await api('/api/me'); } catch (e) { return; }
+  try { me = await api('/api/me'); } catch (e) { if (/Eco/.test(e.message)) showLogin(e.message); return; }
   // Нэвтрэлтгүй горимд профайл/гарах оронд «Би хэн бэ» сонголт
   $('#whoForm').classList.toggle('hidden', !me.open);
-  ['#pwBtn', '#logoutBtn'].forEach(s => $(s).classList.toggle('hidden', !!me.open));
+  ['#pwBtn', '#logoutBtn'].forEach(s => $(s).classList.toggle('hidden', !!me.open || !!me.sso));   // Eco-оор нэвтэрсэн бол нууц үг, гарах Eco-д
   $$('#userMenu hr').forEach(h => h.classList.toggle('hidden', !!me.open));
   if (me.open) {
     const w = whoGet();
@@ -4762,7 +4762,7 @@ if (SNAP) {
 } else {
 // Нэвтрэлтгүй горим бол шууд апп руу
 fetch('/api/auth-mode', { cache: 'no-store', credentials: 'omit' }).then(r => r.json())
-  .then(m => { if (m.open || token) enterApp(); else showLogin('', false); })
+  .then(m => { if (m.open || token || m.eco) enterApp(); else if (m.eco_denied) showLogin(m.eco_denied); else showLogin('', false); })   // m.eco: Eco-оор нэвтэрсэн
   .catch(() => { if (token) enterApp(); else showLogin('', false); });
 }
 </script>

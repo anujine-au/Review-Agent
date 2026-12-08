@@ -27,7 +27,7 @@ if ($branch -ne 'main') { Write-Host "Одоо '$branch' branch дээр бай�
 # Өмнө нь git-д байсан файлын өөрчлөлт + шинэ кодын файлууд (docs/ дахь видео, pptx зэрэг том файлыг оруулахгүй)
 git add -u; Check 'git add -u'
 $new = @('server/followup_report.js', 'tests/followup_report.test.js', 'tests/golden/followup_report/cases.json', 'tools/eval_followup.js',
-  'docs/CHANGELOG_FOLLOWUP.md', 'deploy/sync_to_eco.py', 'deploy/publish-update.ps1', 'deploy/publish-update.cmd') | Where-Object { Test-Path $_ }
+  'docs/CHANGELOG_FOLLOWUP.md', 'server/eco_sso.js', 'tests/eco_sso.test.js', 'docs/ECO_SSO.md', 'deploy/sync_to_eco.py', 'deploy/publish-update.ps1', 'deploy/publish-update.cmd') | Where-Object { Test-Path $_ }
 if ($new) { git add -- $new; Check 'git add' }
 git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) { Write-Host 'Commit хийх өөрчлөлт алга — өмнө нь commit хийсэн байна.' }

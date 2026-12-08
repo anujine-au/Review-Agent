@@ -42,6 +42,7 @@ const U = require('./users');
 const CR = require('./criteria');
 const FU = require('./fetch_url');
 const GD = require('./gdrive');
+const ECO = require('./eco_sso');
 const { detectFile } = require('./detect_meta');
 const S = require('./standard');
 const AL = require('./ailog');
@@ -146,10 +147,10 @@ function accessLog(ip, action, detail = '', user = '-') {
 /* ---------- HTTP туслах ---------- */
 const SEC_HEADERS = {
   'Cache-Control': 'no-store, max-age=0', 'Pragma': 'no-cache',
-  'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': /'self'/.test(process.env.AR_FRAME_ANCESTORS || '') ? 'SAMEORIGIN' : 'DENY', 'Referrer-Policy': 'no-referrer',
   'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src data:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+  'Content-Security-Policy': `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src data:; form-action 'none'; frame-ancestors ${process.env.AR_FRAME_ANCESTORS || "'none'"}; base-uri 'none'`,   // AR_FRAME_ANCESTORS='self': Eco-гийн iframe
 };
 function send(res, status, type, body, extra = {}) {
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body), 'utf8');
@@ -201,7 +202,11 @@ function registerFailure(ip) {
     console.log(`[${C.timeHms()}] LOCKOUT ${ip} (5 буруу оролдлого)`);
   }
 }
+const ecoOf = req => ECO.ecoIdentity(req.headers, { getUser: U.getUser, normUser: U.normUser });
 function getSession(req, ip) {
+  // «Eco-оор нэвтрэх» (server/eco_sso.js): нууц түлхүүр таарсан Eco-гийн хүсэлтэд Eco-гийн имэйлийг агентын хэрэглэгчтэй тулгана
+  const eco = ecoOf(req);
+  if (eco) return eco.ok ? { tok: null, user: eco.user.username, name: eco.user.name, role: eco.user.role, must_change: false, sso: 'eco', email: eco.email } : { denied: eco.msg, email: eco.email };
   // Нэвтрэлтгүй горим (SP-118-04/01 §5): хүсэлт бүр «хэн, ямар үүрэгтэй» гэдгийг толгойгоор (X-AR-Role, X-AR-Name) авч, эрхийг backend шалгана.
   // Нууц үггүй тул баталгаажуулалт биш — дараа SSO холбоход зөвхөн энэ давхарга солигдоно. Сонгоогүй бол «Менежер / хянагч».
   if (!U.loginRequired()) {
@@ -228,7 +233,7 @@ function newSession(ip, fields) {
 }
 // Эрх нь өөрчлөгдсөн/идэвхгүй болсон хэрэглэгчийн session-уудыг шууд хаана
 function dropSessions(user) { for (const [k, s] of sessions) if (s.user === user) sessions.delete(k); }
-const meOf = s => ({ open: !!s.open, user: s.user, name: s.name || '', role: s.role, role_label: U.ROLES[s.role] || s.role, must_change: !!s.must_change, setup: !!s.setup,
+const meOf = s => ({ sso: s.sso || null, open: !!s.open, user: s.user, name: s.name || '', role: s.role, role_label: U.ROLES[s.role] || s.role, must_change: !!s.must_change, setup: !!s.setup,
   perms: Object.keys(U.PERMS).filter(a => U.can(s.role, a)) });
 // Аудитор / ахлах аудитор зөвхөн өөрийн үүсгэсэн эсвэл багт нь орсон review-д хандана (баг = root job-ийн team)
 function canSeeJob(s, dir) {
@@ -499,7 +504,7 @@ async function handle(req, res) {
   if (origin && origin.replace(/^https?:\/\//, '').toLowerCase() !== hostHdr) return sendErr(res, 403, 'Cross-origin request blocked');
 
   // Нэвтрэх хэлбэр: admin бүртгэгдээгүй бол «анхны тохиргоо» (нийтийн кодоор)
-  if (m === 'GET' && p === '/api/auth-mode') return sendJson(res, 200, { setup: U.loginRequired() && !U.hasAdmin(), open: !U.loginRequired() });
+  if (m === 'GET' && p === '/api/auth-mode') { const e = ecoOf(req); return sendJson(res, 200, { setup: U.loginRequired() && !U.hasAdmin() && !(e && e.ok), open: !U.loginRequired(), eco: !!(e && e.ok), ...(e && !e.ok ? { eco_denied: e.msg } : {}) }); }
 
   if (m === 'POST' && p === '/api/login') {
     if (isLocked(ip)) return sendErr(res, 429, 'Олон удаа буруу оролдсон тул 15 минут түгжигдлээ');
@@ -525,6 +530,7 @@ async function handle(req, res) {
   }
 
   const session = getSession(req, ip);
+  if (session && session.denied) { accessLog(ip, 'ECO_SSO_DENY', session.email || '-'); return sendErr(res, 403, session.denied); }
   if (!session) return sendErr(res, 401, 'Нэвтрэх шаардлагатай');
   const who = session.user;
   const log = (action, detail = '') => accessLog(ip, action, detail, who);
@@ -532,6 +538,7 @@ async function handle(req, res) {
 
   if (m === 'POST' && p === '/api/logout') { sessions.delete(session.tok); log('LOGOUT'); return sendJson(res, 200, { ok: true }); }
   if (m === 'GET' && p === '/api/me') {
+    if (session.sso) log('ECO_SSO', session.email || '');
     const u = session.setup ? null : U.getUser(who);
     return sendJson(res, 200, { ...meOf(session), ...(u ? { created: u.created, prev_login: u.prev_login, password_changed: u.password_changed } : {}) });
   }
