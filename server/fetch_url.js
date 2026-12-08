@@ -92,7 +92,10 @@ async function download(raw, { maxBytes, destFn, timeoutMs = 60000 }) {
       if (res.status >= 300 && res.status < 400 && res.headers.get('location')) { url = new URL(res.headers.get('location'), url).href; continue; }
       break;
     }
-    if (res.status === 401 || res.status === 403) throw new Error(drive ? `Файлд ${GD.status().email || 'холбосон данс'}-ийн эрхээр хандаж чадсангүй` : 'Файлд хандах эрхгүй байна. Линкийн эрхийг «Anyone with the link — Viewer» болгоно уу');
+    if (res.status === 401 || res.status === 403) throw new Error(drive ? `Файлд ${GD.status().email || 'холбосон данс'}-ийн эрхээр хандаж чадсангүй` : source === 'google'
+      // Нийтэд нээлттэй ч export 403 буцаадаг: «Viewers … download, print, and copy» хаалттай эсвэл Workspace-ийн бодлого
+      ? 'Google файлыг татуулахгүй байна (403). Линк «Anyone with the link» байсан ч файлын «Харагчид татаж авах, хэвлэх, хуулах» тохиргоо хаалттай эсвэл байгууллагын бодлогоор нийтэд татахыг хориглосон байж болно. Файл → Download → .docx хийж оруулна уу, эсвэл админ «Хэрэглэгчид» хуудаснаас Google Drive-ийг холбоно.'
+      : 'Файлд хандах эрхгүй байна. Линкийн эрхийг «Anyone with the link — Viewer» болгоно уу');
     if (res.status === 404) throw new Error('Файл олдсонгүй (404)');
     if (!res.ok) throw new Error(`Татаж чадсангүй (HTTP ${res.status})`);
     const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
