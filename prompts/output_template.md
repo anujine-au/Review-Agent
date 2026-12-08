@@ -103,7 +103,7 @@
         "deadline": "2026.08.30 | null", "status_reported": "Хэрэгжсэн | Хагас хэрэгжсэн | Хэрэгжээгүй | Дүгнэх шаардлагагүй",
         "evidence": "STRONG | WEAK | NONE", "evidence_note": "≤ 12 үг: юу хавсаргасан",
         "auditor_verification_consistent": "YES | NO | UNCLEAR", "root_cause_addressed": "YES | PARTIAL | NO | N/A",
-        "status_supported": "YES | NO | PARTIAL", "suggested_status": "Хэрэгжсэн | Хагас хэрэгжсэн | Хэрэгжээгүй | Дүгнэх шаардлагагүй | null",
+        "status_supported": "YES | NO | PARTIAL", "status_note": "NO / PARTIAL бол ≤ 25 үг: яагаад батлагдаагүй (жишээ: «Баталгаажуулалт дуусаагүй — аудитор холбоосыг нээгээгүй») | null", "suggested_status": "Хэрэгжсэн | Хагас хэрэгжсэн | Хэрэгжээгүй | Дүгнэх шаардлагагүй | null",
         "next_step_defined": "YES | NO | N/A", "issue_ids": ["REV-003"] }
     ],
     "conclusion_consistent": "YES | NO | UNKNOWN",
@@ -128,7 +128,7 @@
 - **kb_conflicts:** зөвхөн **энэ тайланд нөлөөлсөн** зөрчил (decision_rules §5).
 - **program_coverage:** хөтөлбөрийн файл оруулсан бол алхам бүрт нэг мөр (M02-04); оруулаагүй бол `[]`.
 - **followup_check:** follow-up extract (`followup__*`) оруулсан бол тухайн нэгжийн нээлттэй (S1–S4, S6) мөр бүрт нэг мөр (M10); оруулаагүй бол `[]`.
-- **followup_review:** зөвхөн `report_type: "followup"` үед; бусад тайланд `{ "applies": false, "items": [] }`. `facts/rule_engine.json` → `followup_items`-ийн мөр бүрт (давхардсан мөрийг ч) нэг мөр. `status_supported`: тайлангийн төлөв нотолгоо, баталгаажуулалтын бичвэрээр батлагдаж байгаа эсэх (M15-03/04/05); NO / PARTIAL бол `suggested_status` ба холбогдох санал. Тоог дахин тоолохгүй — системийнх.
+- **followup_review:** зөвхөн `report_type: "followup"` үед; бусад тайланд `{ "applies": false, "items": [] }`. `facts/rule_engine.json` → `followup_items`-ийн мөр бүрт (давхардсан мөрийг ч) нэг мөр. `status_supported`: тайлангийн төлөв нотолгоо, баталгаажуулалтын бичвэрээр батлагдаж байгаа эсэх (M15-03/04/05); NO / PARTIAL бол `status_note` (захирал нэг өгүүлбэрээс ойлгохуйц шалтгаан), `suggested_status` ба холбогдох санал. `recommendation` нь зөвлөмжийн агуулгыг ≤ 15 үгээр. Тоог дахин тоолохгүй — системийнх.
 - **recommendation_check · quality / suggested_rewrite:** M08-13 (6 шалгуур) ба M08-14. Эргэн хяналтын тайланд зөвхөн «Хэрэгжээгүй / Хагас хэрэгжсэн» зөвлөмж ба тайлангийн «цаашид хийх» даалгаварт мөр бичнэ (`rec_no`, `unit`, `followup_status`-тай). `meets_standard: "NO"` бол `suggested_rewrite` заавал, тухайн санал (issue)-ын `suggested_text` нь яг ижил бичвэр. YES бол `suggested_rewrite: null`.
 - **recommendation_check:** тайлангийн зөвлөмж бүрт нэг мөр (M08-08…M08-14). `missing` хоосон биш эсвэл `precedent_consistent` = WEAKER/DIFFERENT бол холбогдох санал (issue)-ын ID-г `issue_ids`-д. Ижил дутагдалтай олон зөвлөмжийг НЭГ санал болгон бүлэглэ. Тайланд зөвлөмж алга бол `[]`.
 - Нэг асуудлыг давхардуулахгүй; ижил төрлийн хэл найруулгын алдааг **бүлэглэ** (төрөл × тоо × жишээ байршил). Issues-ийг R1 → R2 → R3 → R4, дараа нь байрлалаар эрэмбэлнэ.

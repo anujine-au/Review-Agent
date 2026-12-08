@@ -1160,6 +1160,35 @@ details.tech > summary::-webkit-details-marker { display: none; }
 .embed body { background: var(--surface); }
 .embed .top { display: none !important; }
 .embed .wrap { padding: 12px 16px 24px; }
+/* Эргэн хяналт (M15) */
+.fr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tile-v.down { color: var(--crit); }
+.fr-h { font-size: 15px; font-weight: 600; margin: 18px 2px 10px; display: flex; gap: 8px; align-items: center; }
+.fr-next { background: var(--surface-2); border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-bottom: 10px; line-height: 1.55; }
+.fr-h > span { background: var(--surface-3); border-radius: 999px; padding: 0 8px; font-size: 12px; }
+.fr-attn { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; }
+.fr-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--major); border-radius: 14px; padding: 12px 16px; display: grid; gap: 6px; font-size: 13.5px; }
+.fr-card-h { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.fr-card-h b { font-size: 15px; } .fr-unit { color: var(--muted); font-size: 12.5px; margin-right: 4px; }
+.fr-prob { background: var(--major-bg); color: var(--major); border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 600; }
+.fr-rec { color: var(--text-2); }
+.fr-st { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.fr-arr { color: var(--muted); } .fr-dl { margin-left: auto; }
+.fr-why { font-size: 13px; background: var(--surface-2); border-radius: 10px; padding: 6px 10px; }
+.fr-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12.5px; }
+.fr-links .ref { color: var(--accent); cursor: pointer; font-weight: 600; }
+.fs { border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.fs-impl { background: var(--ok-bg); color: var(--ok); } .fs-partial { background: var(--major-bg); color: var(--major); }
+.fs-not { background: var(--crit-bg); color: var(--crit); } .fs-na, .fs-unk { background: var(--neutral-bg); color: var(--neutral); }
+.fr-units td.n, .fr-units th.n, .fr-g td.n { text-align: center; font-variant-numeric: tabular-nums; }
+.fr-bar { display: inline-block; width: calc(100% - 90px); height: 6px; border-radius: 3px; background: var(--surface-3); vertical-align: middle; overflow: hidden; }
+.fr-bar i { display: block; height: 100%; background: var(--accent); }
+.fr-pct { display: inline-block; width: 84px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.fr-off { color: var(--crit); font-size: 11.5px; }
+.fr-all { margin-top: 18px; } .fr-all > summary { cursor: pointer; font-weight: 600; font-size: 15px; padding: 4px 2px; }
+.fr-all > summary span { background: var(--surface-3); border-radius: 999px; padding: 0 8px; font-size: 12px; margin-left: 6px; }
+.fr-g { margin-top: 10px; } .fr-g-h { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 2px 6px; } .fr-g-h span { color: var(--muted); font-weight: 400; }
+.fr-ok { color: var(--ok); font-weight: 600; font-size: 12.5px; } .fr-no { color: var(--major); font-weight: 600; font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -2953,7 +2982,6 @@ function renderResult(j) {
   const kb = (Array.isArray(f.kb_conflicts) ? f.kb_conflicts : []).filter(k => k && (k.topic || k.id));
   const subs = [
     ['sum', 'Дүгнэлт', null],
-    frv && ['fr', 'Эргэн хяналт', frv.items.filter(r => String(r.status_supported).toUpperCase() !== 'YES').length || null],
     rqc.length && ['rq', 'Зөвлөмжийн чанар', rqc.filter(r => String(r.meets_standard).toUpperCase() === 'NO' || (r.missing || []).length).length || null],
     (acts.length || missing.length) && ['acts', 'Гол засварууд', acts.length || null],
     fc.length && ['5c', '5C ба зэрэглэл', null],
@@ -2968,14 +2996,17 @@ function renderResult(j) {
     ['orig', 'Эх файлууд', null],
   ].filter(Boolean);
   if (subs.some(t => t[0] === activeTab)) { moreTab = activeTab; activeTab = 'more'; }
-  if (!['decide', 'doc', 'more'].includes(activeTab)) activeTab = 'decide';
+  if (!['decide', 'doc', 'more', ...(frv ? ['fr'] : [])].includes(activeTab)) activeTab = 'decide';
   if (!subs.some(t => t[0] === moreTab)) moreTab = subs[0][0];
-  const tabs = [['decide', ds.can ? 'Шийдвэрлэх' : 'Саналууд', ds.can ? (ds.und.length || null) : (issues.length || null)], ['doc', 'Тайлан дээр харах', null], ['more', 'Дэлгэрэнгүй шалгалт', null]];
+  const tabs = [['decide', ds.can ? 'Шийдвэрлэх' : 'Саналууд', ds.can ? (ds.und.length || null) : (issues.length || null)],
+    ...(frv ? [['fr', 'Эргэн хяналт', frv.items.filter(r => String(r.status_supported).toUpperCase() !== 'YES').length || null]] : []),
+    ['doc', 'Тайлан дээр харах', null], ['more', 'Дэлгэрэнгүй шалгалт', null]];
   html += `<div class="tabs">${tabs.map(([k, l, n]) => `<button class="tab ${activeTab === k ? 'on' : ''}" data-tab="${k}">${l}${n ? `<span class="k">${n}</span>` : ''}</button>`).join('')}</div>`;
   const d = { f, issues, nv, fc, scd, esc2, pc, fu };
   let body;
   if (activeTab === 'decide') body = renderDecide(j, issues, ds);
   else if (activeTab === 'doc') body = renderTab('doc', d);
+  else if (activeTab === 'fr') body = renderFollowupReview(frv, f.followup_facts || {});
   else {
     const sub = moreTab;
     body = `<div class="subnav">${subs.map(([k, l, n]) => `<button class="subtab ${sub === k ? 'on' : ''}" data-sub="${k}">${l}${n ? ` <span class="k">${n}</span>` : ''}</button>`).join('')}</div>`;
@@ -3698,27 +3729,61 @@ function renderRecReq(rows) {
 
 // M15 · Эргэн хяналт: зөвлөмж бүрийн төлөв нотолгоогоор батлагдсан эсэх
 function isFollowup(j) { return j?.audit?.report_type === 'followup' || !!(current?.findings?.followup_review?.applies && current.findings.followup_review.items?.length); }
-function renderFollowupReview(fr) {
+function renderFollowupReview(fr, ff = {}) {
   const items = (fr && Array.isArray(fr.items)) ? fr.items : [];
   if (!items.length) return '<div class="card empty">Эргэн хяналтын шалгалт энэ review-д алга.</div>';
   const U = v => String(v ?? '').toUpperCase();
-  const tri = (v, map) => { const m = map[U(v)] || [v || '—', 'na']; return `<span class="st ${m[1]}">${esc(m[0])}</span>`; };
-  const EV = { STRONG: ['Хангалттай', 'ok'], WEAK: ['Сул', 'part'], NONE: ['Алга', 'bad'] };
-  const YN = { YES: ['Тийм', 'ok'], PARTIAL: ['Хэсэгчлэн', 'part'], NO: ['Үгүй', 'bad'], UNCLEAR: ['Тодорхойгүй', 'part'], 'N/A': ['—', 'na'] };
-  const off = items.filter(r => U(r.status_supported) !== 'YES');
-  const conc = U(fr.conclusion_consistent);
-  return `<div class="card pad" style="margin-bottom:10px"><b>${items.length} зөвлөмжөөс ${off.length} нь тайланд бичсэн төлөв нотолгоогоор бүрэн батлагдаагүй.</b>
-      <div class="sub" style="margin-top:4px">Төлөв бүрийг нотлох файл, аудиторын баталгаажуулалтын бичвэр, суурь шалтгаан арилсан эсэхээр тулгав (DOC-1912 §10–11). Тоо, хувь, давхардлыг систем кодоор шалгасан — «Тайлан дээрх тэмдэглэл» табд.${fr.prior_audit?.report_ref ? ` Эх аудит: <b>${esc(fr.prior_audit.report_ref)}</b>.` : ''}</div>
-      ${conc && conc !== 'UNKNOWN' ? `<div style="margin-top:6px">Ерөнхий дүгнэлт төлөвүүдтэй ${conc === 'YES' ? '<b style="color:var(--ok)">нийцсэн</b>' : '<b style="color:var(--crit)">нийцээгүй</b>'}${fr.conclusion_note ? ' — ' + esc(fr.conclusion_note) : ''}</div>` : ''}</div>
-    <div class="card tbl"><table><thead><tr><th>№</th><th>Зөвлөмж · нэгж</th><th>Тайлан дахь төлөв</th><th>Нотолгоо</th><th>Баталгаажуулалт нийцсэн</th><th>Суурь шалтгаан</th><th>Төлөв батлагдсан</th><th>Санал болгох төлөв</th><th>Дараагийн алхам</th></tr></thead><tbody>
-    ${items.map(r => `<tr${U(r.status_supported) !== 'YES' ? ' style="background:var(--crit-bg)"' : ''}><td><b>${esc(r.rec_no ?? '')}</b></td>
-      <td>${esc(r.recommendation || '')}<br><span class="sub">${esc(r.unit || '')}${r.deadline ? ' · хугацаа ' + esc(r.deadline) : ''}</span>${r.anchor && anchorKey(r.anchor) ? ' ' + (linkHtml({ anchor: r.anchor, category: 'report' }) || '') : ''}${(r.issue_ids || []).length ? `<div>${r.issue_ids.map(id => `<span class="ref" data-issue="${esc(id)}">${esc(id)}</span>`).join(' ')}</div>` : ''}</td>
-      <td>${esc(r.status_reported || '—')}</td>
-      <td>${tri(r.evidence, EV)}${r.evidence_note ? `<div class="sub">${esc(r.evidence_note)}</div>` : ''}</td>
-      <td>${tri(r.auditor_verification_consistent, YN)}</td><td>${tri(r.root_cause_addressed, YN)}</td><td>${tri(r.status_supported, YN)}</td>
-      <td>${r.suggested_status && r.suggested_status !== r.status_reported ? `<b>${esc(r.suggested_status)}</b>` : '<span class="sub">—</span>'}</td>
-      <td>${tri(r.next_step_defined, YN)}</td></tr>`).join('')}
-    </tbody></table></div>`;
+  const ST = s => /хагас|partial/i.test(s || '') ? 'partial' : /хэрэгжээгүй|not/i.test(s || '') ? 'not' : /шаардлагагүй|хамааралгүй|n\/a/i.test(s || '') ? 'na' : /хэрэгжсэн|impl/i.test(s || '') ? 'impl' : 'unk';
+  const STW = { impl: 'Хэрэгжсэн', partial: 'Хагас', not: 'Хэрэгжээгүй', na: 'Дүгнэх шаардлагагүй', unk: 'Тодорхойгүй' };
+  const chip = s => `<span class="fs fs-${ST(s)}">${esc(STW[ST(s)] === 'Тодорхойгүй' ? (s || '—') : STW[ST(s)])}</span>`;
+  const ok = r => U(r.status_supported) === 'YES';
+  const open = r => ['not', 'partial'].includes(ST(r.status_reported));
+  const dupNos = new Set((ff.duplicates || []).map(d => String(d.no)));
+  const units = (ff.units || []).filter(u => !/^нийт$/i.test(u.unit || ''));
+  const T = (ff.units || []).find(u => /^нийт$/i.test(u.unit || ''));
+  // Нотолгоогоор батлагдах хувь: батлагдаагүй мөрд санал болгосон төлөвийг авч, давхар зөвлөмжийг нэг удаа тоолно
+  const seen = new Set(), c = { impl: 0, partial: 0, not: 0, na: 0, n: 0 };
+  for (const r of items) { const k = String(r.rec_no); if (seen.has(k)) continue; seen.add(k); c.n++; const st = ST(!ok(r) && r.suggested_status ? r.suggested_status : r.status_reported); if (c[st] !== undefined) c[st]++; }
+  const rate = c.n - c.na > 0 ? Math.round((c.impl + 0.5 * c.partial) / (c.n - c.na) * 1000) / 10 : null;
+  const reported = T ? (T.rate_stated_pct ?? T.rate_calc_pct) : null;
+  const bad = items.filter(r => !ok(r)), noNext = items.filter(r => open(r) && U(r.next_step_defined) === 'NO');
+  const refs = r => (r.issue_ids || []).map(id => `<span class="ref" data-issue="${esc(id)}">Санал харах</span>`).join(' ');
+  const loc = r => r.anchor && anchorKey(r.anchor) ? (linkHtml({ anchor: r.anchor, category: 'report' }) || '') : '';
+  const why = r => ok(r) ? '' : (r.status_note || r.evidence_note || '');
+  let h = `<div class="fr-tiles">
+    <div class="tile"><div class="tile-k">Тайланд бичсэн хувь</div><div class="tile-v">${reported != null ? esc(String(reported)) + '%' : '—'}</div><div class="tile-s">${T ? `${T.total ?? c.n} мөр` : ''}${ff.unique != null && T && ff.unique !== T.total ? ` · давхардлыг хасвал ${ff.unique} зөвлөмж` : ''}</div></div>
+    <div class="tile"><div class="tile-k">Нотолгоогоор батлагдах хувь</div><div class="tile-v ${rate != null && reported != null && rate < reported - 0.05 ? 'down' : ''}">${rate != null ? rate + '%' : '—'}</div><div class="tile-s">AI-ийн санал болгосон төлөвөөр, давхардалгүй</div></div>
+    <div class="tile"><div class="tile-k">Төлөв нь батлагдаагүй</div><div class="tile-v">${bad.length} <small>/ ${items.length}</small></div><div class="tile-s">нотолгоо эсвэл баталгаажуулалт дутуу</div></div>
+    <div class="tile"><div class="tile-k">Дараагийн алхамгүй</div><div class="tile-v">${noNext.length}</div><div class="tile-s">хэрэгжээгүй / хагас зөвлөмжид шинэ хугацаа, хариуцагч алга</div></div>
+  </div>`;
+  if (fr.conclusion_consistent && U(fr.conclusion_consistent) !== 'UNKNOWN') h += `<div class="alert ${U(fr.conclusion_consistent) === 'YES' ? 'ok' : 'warn'}" style="margin-bottom:12px"><div class="al-main"><div class="al-h" style="font-size:14px">Ерөнхий дүгнэлт зөвлөмжүүдийн төлөвтэй ${U(fr.conclusion_consistent) === 'YES' ? 'нийцсэн' : 'нийцээгүй'}</div>${fr.conclusion_note ? `<div class="al-note">${esc(fr.conclusion_note)}</div>` : ''}</div></div>`;
+  // 1. Анхаарах зөвлөмжүүд
+  // Картаар зөвхөн жинхэнэ алдаа (төлөв батлагдаагүй, давхар тоологдсон); «шинэ хугацаа алга» нь нэг мөр
+  const attn = items.filter(r => !ok(r) || dupNos.has(String(r.rec_no)));
+  if (noNext.length) h += `<div class="fr-next"><b>${noNext.length} хэрэгжээгүй, хагас хэрэгжсэн зөвлөмжид шинэ хугацаа, хариуцагч тусгаагүй</b> — №${[...new Set(noNext.map(r => r.rec_no))].join(', №')}. Тайлан «хэрэгжүүлж ажиллах» гэсэн ерөнхий даалгавраар хязгаарлагдсан (DOC-1912 §6.7, §12).</div>`;
+  h += `<h3 class="fr-h">Төлөв нь эргэлзээтэй зөвлөмж <span>${attn.length}</span></h3>`;
+  h += attn.length ? `<div class="fr-attn">${attn.map(r => {
+      const probs = [];
+      if (dupNos.has(String(r.rec_no))) probs.push('Хоёр нэгжид давхар тоологдсон');
+      if (!ok(r)) probs.push(U(r.status_supported) === 'PARTIAL' ? 'Төлөв хэсэгчлэн батлагдсан' : 'Төлөв нотолгоогоор батлагдаагүй');
+      return `<div class="fr-card"><div class="fr-card-h"><b>№${esc(r.rec_no ?? '')}</b><span class="fr-unit">${esc(r.unit || '')}</span>${probs.map(x => `<span class="fr-prob">${esc(x)}</span>`).join('')}</div>
+        ${r.recommendation ? `<div class="fr-rec">${esc(r.recommendation)}</div>` : ''}
+        <div class="fr-st">Тайланд: ${chip(r.status_reported)}${!ok(r) && r.suggested_status && ST(r.suggested_status) !== ST(r.status_reported) ? ` <span class="fr-arr">→</span> Байх ёстой: ${chip(r.suggested_status)}` : ''}${r.deadline ? `<span class="fr-dl">хугацаа ${esc(r.deadline)}</span>` : ''}</div>
+        ${why(r) ? `<div class="fr-why">${esc(why(r))}</div>` : ''}
+        <div class="fr-links">${loc(r)} ${refs(r)}</div></div>`; }).join('')}</div>`
+    : '<div class="card pad">✓ Бүх зөвлөмжийн төлөв нотолгоогоор батлагдсан, дараагийн алхам тодорхой.</div>';
+  // 2. Нэгжээр
+  if (units.length) h += `<h3 class="fr-h">Нэгжээр</h3><div class="card tbl"><table class="fr-units"><thead><tr><th>Нэгж</th><th class="n">Хэрэгжсэн</th><th class="n">Хагас</th><th class="n">Хэрэгжээгүй</th><th class="n">Дүгнэх шаардлагагүй</th><th style="width:28%">Хэрэгжилтийн хувь</th></tr></thead><tbody>
+    ${units.map(u => { const v = u.rate_stated_pct ?? u.rate_calc_pct ?? 0, off = u.rate_stated_pct != null && u.rate_calc_pct != null && Math.abs(u.rate_stated_pct - u.rate_calc_pct) > 0.05;
+      return `<tr><td>${esc(u.unit)}</td><td class="n">${u.implemented}</td><td class="n">${u.partial}</td><td class="n">${u.not_implemented}</td><td class="n">${u.not_assessed}</td>
+        <td><div class="fr-bar"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div><span class="fr-pct">${esc(String(v))}%${off ? ` <span class="fr-off" title="Томьёогоор ${esc(String(u.rate_calc_pct))}%">≠ ${esc(String(u.rate_calc_pct))}%</span>` : ''}</span></td></tr>`; }).join('')}
+    </tbody></table><div class="sub" style="padding:8px 12px">Хувь = (Хэрэгжсэн + 0.5 × Хагас) / (Нийт − Дүгнэх шаардлагагүй). Тоог систем кодоор шалгасан.</div></div>`;
+  // 3. Бүх зөвлөмж — нэгжээр бүлэглэсэн
+  const groups = new Map(); for (const r of items) { const k = r.unit || '—'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  h += `<details class="fr-all"><summary>Бүх зөвлөмж <span>${items.length}</span></summary>${[...groups].map(([u, rs]) => `<div class="fr-g"><div class="fr-g-h">${esc(u)} <span>${rs.length}</span></div>
+    <div class="card tbl"><table><tbody>${rs.map(r => `<tr><td class="n" style="width:44px"><b>${esc(r.rec_no ?? '')}</b></td><td>${esc(r.recommendation || '')}${dupNos.has(String(r.rec_no)) ? ' <span class="fr-prob">давхар</span>' : ''}</td><td style="width:150px">${chip(r.status_reported)}</td>
+      <td style="width:170px">${ok(r) ? '<span class="fr-ok">✓ Батлагдсан</span>' : `<span class="fr-no">⚠ ${U(r.status_supported) === 'PARTIAL' ? 'Хэсэгчлэн' : 'Батлагдаагүй'}</span>`}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</details>`;
+  return h;
 }
 // M08-13/14 · Зөвлөмжийн чанарын 6 шалгуур ба сайжруулсан найруулга
 function renderRecQuality(rows) {
@@ -3804,7 +3869,7 @@ function renderTab(tab, d) {
   if (tab === 'prog') return renderProgram(d.pc);
   if (tab === 'fu') return renderFollowup(d.fu || []);
   if (tab === 'orig') return renderOriginals();
-  if (tab === 'fr') return renderFollowupReview(d.f.followup_review);
+  if (tab === 'fr') return renderFollowupReview(d.f.followup_review, d.f.followup_facts || {});
   if (tab === 'rq') return renderRecReq(Array.isArray(d.f?.recommendation_check) ? d.f.recommendation_check : []);
   return `<div class="card md">${md(current.report || '')}</div>`;
 }
@@ -4506,7 +4571,7 @@ function renderFiveC(fc) {
 }
 
 function focusIssue(id) {
-  if (activeTab === 'doc') docFilter = 'ALL'; else activeTab = 'decide';   // «Шийдвэрлэх» жагсаалтад бүх санал бий
+  if (activeTab === 'doc') docFilter = 'ALL'; else activeTab = 'decide';   // «Эргэн хяналт», «Дэлгэрэнгүй»-ээс санал руу   // «Шийдвэрлэх» жагсаалтад бүх санал бий
   openIds.add(id); renderJob();
   const el = document.getElementById('c-' + id); if (!el) return;
   el.open = true;
